@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Download M-Music — pemutar musik lokal dan online. Tanpa iklan, tanpa ribet.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M-Music">
+<meta property="og:title" content="M-Music — Download APK Resmi">
+<meta property="og:description" content="Dengarkan musik lokal dan online. Gratis, tanpa iklan.">
+<meta property="og:image" content="https://musicm.pages.dev/og-image.png">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<title>Download M-Music — APK Resmi</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #000000; color: #eceaff;
+         margin: 0; overflow-x: hidden; line-height: 1.6; }
+
+  /* ---------- top navbar (logo only + links) ---------- */
+  .topnav { position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px 16px; background: rgba(0,0,0,.88);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid #1e1d29;
+            overflow-x: auto; scrollbar-width: none; }
+  .topnav::-webkit-scrollbar { display: none; }
+  .topnav a { white-space: nowrap; flex-shrink: 0; text-decoration: none; }
+  .topnav .brand { display: flex; align-items: center; margin-right: auto; }
+  .topnav .brand img { width: 30px; height: 30px; }
+  .topnav a.link { color: #b6b1c6; font-size: 14.5px; font-weight: 600;
+                   padding: 7px 12px; border-radius: 50px; }
+  .topnav a.link.active { background: #ffffff; color: #000000; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px 64px; }
+  section[id] { scroll-margin-top: 76px; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; text-align: center; padding: 118px 0 8px; }
+  .hero img.logo { width: 104px; height: 104px; }
+  .hero h1 { font-size: 36px; margin: 14px 0 6px; letter-spacing: .2px; }
+  .hero .tagline { color: #b6b1c6; margin: 0; font-size: 17px; }
+  .hero .version-pill { display: inline-block; margin-top: 16px; padding: 6px 16px;
+                        border: 1px solid #2c2a3a; border-radius: 50px;
+                        color: #b6b1c6; font-size: 13.5px; background: #101018; }
+  .shard { position: absolute; pointer-events: none; z-index: 0; }
+  .shard-1 { width: 104px; top: 84px; right: -4px; transform: rotate(10deg); animation: floaty 5s ease-in-out infinite alternate; }
+  .shard-2 { width: 84px; bottom: -18px; left: -6px; transform: rotate(-8deg); animation: floaty 6.5s ease-in-out infinite alternate-reverse; }
+  @keyframes floaty { from { translate: 0 0; } to { translate: 0 -12px; } }
+
+  /* ---------- sections ---------- */
+  .section { margin-top: 44px; }
+  .eyebrow { display: block; font-size: 12px; font-weight: 700; letter-spacing: 2.2px;
+             text-transform: uppercase; color: #8f8aa3; margin-bottom: 6px; }
+  .section h2 { font-size: 26px; margin: 0 0 12px; }
+  .section p { color: #b6b1c6; margin: 0 0 12px; font-size: 16px; }
+  .panel { background: #0d0d14; border: 1px solid #1e1d29; border-radius: 24px; padding: 26px 24px; }
+
+  /* ---------- features grid ---------- */
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+  .feature { background: #0d0d14; border: 1px solid #1e1d29; border-radius: 18px; padding: 18px; }
+  .feature strong { display: block; color: #eceaff; font-size: 15.5px; margin-bottom: 5px; }
+  .feature span { color: #a49fb8; font-size: 14px; line-height: 1.55; display: block; }
+  .feature .check { display: inline-flex; align-items: center; justify-content: center;
+                    width: 22px; height: 22px; border-radius: 50%; background: #ffffff;
+                    color: #000000; font-size: 13px; font-weight: 900; margin-bottom: 10px; }
+  @media (max-width: 640px) { .features { grid-template-columns: 1fr; } }
+
+  /* ---------- download (middle) ---------- */
+  .download-panel { text-align: center; padding: 38px 24px; }
+  .download-panel p { color: #b6b1c6; margin: 0 0 20px; }
+  a.button { display: inline-block; padding: 16px 42px; border-radius: 50px;
+             background: #ffffff; color: #000000; font-weight: 800; text-decoration: none; font-size: 19px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 28px; text-align: left; }
+  .step { background: #14131d; border: 1px solid #232231; border-radius: 16px; padding: 14px; }
+  .step b { display: block; color: #ffffff; font-size: 13px; margin-bottom: 5px; }
+  .step span { color: #a49fb8; font-size: 13px; line-height: 1.5; display: block; }
+  @media (max-width: 640px) { .steps { grid-template-columns: 1fr 1fr; } }
+
+  /* ---------- tabs pills ---------- */
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+  .pills span { background: #14131d; border: 1px solid #2a2938; color: #eceaff;
+                border-radius: 50px; padding: 8px 16px; font-size: 14.5px; font-weight: 600; }
+
+  /* ---------- developer + version ---------- */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 44px; }
+  @media (max-width: 640px) { .duo { grid-template-columns: 1fr; } }
+  .dev-card { text-align: center; }
+  .dev-photo { width: 104px; height: 104px; border-radius: 50%; object-fit: cover;
+               border: 3px solid #2a2938; margin-bottom: 10px; }
+  .dev-card .name { font-weight: 800; font-size: 18px; color: #eceaff; }
+  .dev-card .role { color: #a49fb8; font-size: 14px; }
+  .info-row { display: flex; justify-content: space-between; gap: 16px;
+              padding: 11px 0; border-bottom: 1px solid #1c1b28; font-size: 14.5px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .k { color: #8f8aa3; }
+  .info-row .v { color: #eceaff; font-weight: 600; text-align: right; }
+
+  .foot { margin-top: 40px; text-align: center; color: #6f6a82; font-size: 13px; }
+
+  /* ---------- entrance animations (fade in one by one) ---------- */
+  .reveal { opacity: 0; transform: translateY(26px);
+            transition: opacity .7s ease var(--d, 0s),
+                        transform .7s cubic-bezier(.22, 1, .36, 1) var(--d, 0s); }
+  .reveal.visible { opacity: 1; transform: none; }
+  img.logo { animation: logoFloat 4.5s ease-in-out infinite alternate; }
+  @keyframes logoFloat { from { translate: 0 0; } to { translate: 0 -8px; } }
+  .download-panel a.button { animation: pulseGlow 2.4s ease-out infinite; }
+  @keyframes pulseGlow {
+    0% { box-shadow: 0 0 0 0 rgba(255,255,255,.35); }
+    70% { box-shadow: 0 0 0 18px rgba(255,255,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+  }
+  .download-panel a.button:hover { transform: scale(1.04); }
+  a.button.locked { background: #2a2938; color: #8f8aa3; pointer-events: none; animation: none; }
+  .feature { transition: transform .35s ease, border-color .35s ease, opacity .7s ease var(--d, 0s); }
+  .feature:hover { transform: translateY(-4px); border-color: #3d3a52; }
+  .step { transition: transform .35s ease, border-color .35s ease; }
+  .step:hover { transform: translateY(-3px); border-color: #3d3a52; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+  }
+
+  @media (max-width: 480px) {
+    .topnav { gap: 4px; padding: 9px 10px; }
+    .topnav .brand img { width: 26px; height: 26px; }
+    .topnav a.link { font-size: 13px; padding: 6px 10px; }
+    .hero { padding-top: 96px; }
+    .shard-1 { width: 76px; right: -2px; }
+    .shard-2 { width: 62px; left: -4px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="brand" href="#Beranda" aria-label="M-Music"><img src="/logo.png" alt="Logo M-Music"></a>
+  <a class="link" href="#Beranda" data-nav="Beranda">Beranda</a>
+  <a class="link" href="#Download" data-nav="Download">Download</a>
+  <a class="link" href="#Keunggulan" data-nav="Keunggulan">Keunggulan</a>
+  <a class="link" href="#Tentang" data-nav="Tentang">Tentang</a>
+  <a class="link" href="/docs/">Docs</a>
+</nav>
+
+<div class="wrap">
+
+  <!-- BERANDA -->
+  <section class="hero" id="Beranda" style="position:relative">
+    <img class="shard shard-1" src="/shard1.png" alt="">
+    <img class="shard shard-2" src="/shard2.png" alt="">
+    <img class="logo reveal" src="/logo.png" alt="Logo M-Music" style="--d:.05s">
+    <h1 class="reveal" style="--d:.18s">M-Music</h1>
+    <p class="tagline reveal" style="--d:.3s">Pemutar musik lokal &amp; online.<br>Gratis, tanpa iklan.</p>
+    <span class="version-pill reveal" style="--d:.42s">Versi 7.4.7 · Android · ±104 MB</span>
+  </section>
+
+  <!-- TENTANG -->
+  <section class="section" id="Tentang">
+    <span class="eyebrow">Tentang</span>
+    <h2>Apa itu M-Music?</h2>
+    <div class="panel reveal">
+      <p>M-Music adalah aplikasi pemutar musik untuk Android yang dibuat khusus untuk mendengarkan musik — musik lokal, online, radio, dan lirik semuanya ada dalam satu tempat, tanpa iklan.</p>
+      <p>Aplikasi ini membaca seluruh lagu yang tersimpan di HP kamu, sekaligus membuka jutaan lagu online lewat YouTube Music. Dari satu aplikasi, kamu bisa memutar lagu lokal saat offline, streaming lagu favorit tanpa harus menyimpannya, mendengarkan ribuan stasiun radio dari seluruh dunia, dan membaca lirik tersinkron yang bergerak mengikuti lagu — lengkap dengan animasi karaoke per kata ala Apple Music.</p>
+      <p>Semua data pribadimu — riwayat putar, playlist, hasil download, dan profil — tersimpan per akun dan tersinkron antar perangkat saat kamu login dengan email atau Google. Ganti HP, login dengan akun yang sama, dan koleksi musikmu ikut pindah.</p>
+    </div>
+  </section>
+
+  <!-- KEUNGGULAN -->
+  <section class="section" id="Keunggulan">
+    <span class="eyebrow">Keunggulan</span>
+    <h2>Kenapa M-Music?</h2>
+    <div class="features">
+      <div class="feature reveal"><span class="check">✓</span><strong>Musik lokal &amp; online</strong><span>Lagu di HP kamu dan jutaan lagu online bisa diputar, dicari, dan diantrekan berdampingan.</span></div>
+      <div class="feature reveal"><span class="check">✓</span><strong>Lirik tersinkron &amp; karaoke</strong><span>Sapuan per kata gaya Apple Music, gulir halus mengikuti lagu, dengan gaya, ukuran, ketebalan, dan warna yang bisa diatur.</span></div>
+      <div class="feature reveal"><span class="check">✓</span><strong>Radio online</strong><span>Ribuan stasiun radio dari seluruh dunia dikelompokkan per kategori — tinggal tap dan dengarkan.</span></div>
+      <div class="feature reveal"><span class="check">✓</span><strong>Impor playlist akurat</strong><span>Dari Spotify, YouTube, dan Apple Music. Setiap lagu dicocokkan ke versi studio terbaiknya berdasarkan judul, artis, dan durasi.</span></div>
+      <div class="feature reveal"><span class="check">✓</span><strong>Playlist publik &amp; link</strong><span>Jadikan playlist buatanmu publik agar bisa dicari pengguna lain, lalu bagikan link-nya — yang menerima langsung membuka playlist itu di aplikasinya.</span></div>
+      <div class="feature reveal"><span class="check">✓</span><strong>Download &amp; putar offline</strong><span>Simpan lagu ke perangkat, pantau progres unduhannya, dan putar kapan pun tanpa internet. Cache lagu membuat pemutaran ulang terasa instan.</span></div>
+      <div class="feature reveal"><span class="check">✓</span><strong>Data per akun tersinkron</strong><span>Riwayat putar, playlist impor, daftar download, dan profil terpisah per akun dan ikut muncul di perangkat lain saat login email/Google yang sama.</span></div>
+      <div class="feature reveal"><span class="check">✓</span><strong>Kenali lagu via mic</strong><span>Nyanyikan liriknya atau putar lagunya di dekat HP — kata-kata yang terdengar dikenali, lalu lagunya dicarikan untukmu.</span></div>
+      <div class="feature reveal"><span class="check">✓</span><strong>Wilayah 16 negara</strong><span>Beranda, kategori, dan kotak cepatnya mengikuti negara pilihanmu, dengan dominasi lagu dari wilayah itu dan sentuhan internasional.</span></div>
+      <div class="feature reveal"><span class="check">✓</span><strong>Library lengkap</strong><span>Terakhir di putar, Playlist Anda, Dari perangkat anda, Dari impor, Artist, dan Download — semuanya dalam satu tab.</span></div>
+      <div class="feature reveal"><span class="check">✓</span><strong>Pengaturan lengkap</strong><span>Per kategori Tampilan, Umum, Pemutaran, Lyrics, dan Tentang: tema, kualitas audio, Dolby Atmos side, lossless, kecepatan putar, ukuran cache, lock screen, dan banyak lagi.</span></div>
+      <div class="feature reveal"><span class="check">✓</span><strong>Animasi halus di mana-mana</strong><span>Miniplayer yang membesar mengikuti jempolmu menjadi pemutar penuh, slide antar tab dan halaman, serta popup menu lagu yang naik dari bawah.</span></div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD (tengah) -->
+  <section class="section" id="Download">
+    <span class="eyebrow">Download</span>
+    <h2>Download M-Music</h2>
+    <div class="panel download-panel reveal">
+      <p>Versi terbaru M-Music untuk Android — gratis, tanpa iklan.<br>Tap tombol di bawah untuk mengunduh APK-nya.</p>
+      <a class="button locked" id="downloadBtn" aria-disabled="true">Download APK</a>
+    <p id="countdown" style="margin-top:14px;font-weight:700;color:#eceaff">Memuat timer…</p>
+      <div class="steps">
+        <div class="step reveal"><b>1. Download</b><span>Tap tombol Download APK di atas.</span></div>
+        <div class="step reveal"><b>2. Izinkan</b><span>Kalau diminta, izinkan install dari browser.</span></div>
+        <div class="step reveal"><b>3. Install</b><span>Buka file yang terdownload, lalu tap Install.</span></div>
+        <div class="step reveal"><b>4. Dengarkan</b><span>Selesai — buka M-Music dan dengarkan musikmu.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB + PENGEMBANG + VERSI -->
+  <section class="section">
+    <span class="eyebrow">Navigasi</span>
+    <h2>Tab di M-Music</h2>
+    <p>Di navigasi bawahnya ada banyak tab, semuanya dengan animasi slide saat berpindah:</p>
+    <div class="pills reveal">
+      <span>Beranda</span><span>Playlist</span><span>Library</span><span>Cari</span><span>Akun</span>
+    </div>
+    <p>Di dalam <strong style="color:#eceaff">Library</strong> juga ada filter: Terakhir di putar, Playlist Anda, Dari perangkat anda, Dari impor, Artist, dan Download.</p>
+  </section>
+
+  <div class="duo">
+    <div class="panel dev-card reveal">
+      <img class="dev-photo" src="/developer.jpg" alt="Foto pengembang M-Music">
+      <div class="name">Muhammad Revan</div>
+      <div class="role">Pengembang M-Music</div>
+    </div>
+    <div class="panel reveal">
+      <div class="info-row"><span class="k">Versi</span><span class="v">7.4.7 (kode 7407)</span></div>
+      <div class="info-row"><span class="k">Platform</span><span class="v">Android · ±29 MB</span></div>
+      <div class="info-row"><span class="k">Pemutar</span><span class="v">Media3 / ExoPlayer</span></div>
+      <div class="info-row"><span class="k">Streaming</span><span class="v">InnerTubeX</span></div>
+      <div class="info-row"><span class="k">Dibangun dengan</span><span class="v">Kotlin + Jetpack Compose</span></div>
+    </div>
+  </div>
+
+  <p class="foot">Khusus musik — lokal, online, radio, lirik, dan playlist-mu sendiri.</p>
+</div>
+
+<script>
+  var links = document.querySelectorAll('.topnav a.link');
+  var spySections = ['Beranda', 'Download', 'Keunggulan', 'Tentang']
+    .map(function (id) { return document.getElementById(id); })
+    .filter(Boolean);
+  function setActive(id) {
+    links.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('data-nav') === id);
+    });
+  }
+  if ('IntersectionObserver' in window && spySections.length) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    spySections.forEach(function (s) { observer.observe(s); });
+  }
+  setActive('Beranda');
+
+  // Download unlocks at 05:00 WIB on 16 December 2026, with a live countdown.
+  var unlockAt = new Date('2026-12-16T05:00:00+07:00').getTime();
+  var downloadBtn = document.getElementById('downloadBtn');
+  var countdownEl = document.getElementById('countdown');
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function tickCountdown() {
+    var left = unlockAt - Date.now();
+    if (left <= 0) {
+      downloadBtn.classList.remove('locked');
+      downloadBtn.setAttribute('href', 'https://files.catbox.moe/wwip1c.apk');
+      downloadBtn.setAttribute('download', '');
+      downloadBtn.removeAttribute('aria-disabled');
+      countdownEl.textContent = 'Download sudah dibuka!';
+      return;
+    }
+    var s = Math.floor(left / 1000);
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var sec = s % 60;
+    countdownEl.textContent = 'Download dibuka dalam ' + pad2(h) + ':' + pad2(m) + ':' + pad2(sec);
+    setTimeout(tickCountdown, 1000);
+  }
+  if (downloadBtn && countdownEl) tickCountdown();
+
+  // Fade-in reveal, one by one, when each element scrolls into view.
+  var revealEls = document.querySelectorAll('.reveal');
+  revealEls.forEach(function (el, i) {
+    if (el.classList.contains('feature') || el.classList.contains('step')) {
+      el.style.setProperty('--d', ((i % 4) * 0.09) + 's');
+    }
+  });
+  if ('IntersectionObserver' in window) {
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(function (el) { revealObserver.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add('visible'); });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+const html = fs.readFileSync(new URL('../download-dist/app/index.html', import.meta.url), 'utf8');
+const start = html.indexOf('function runsText');
+const end = html.indexOf('/* ---------- YouTube embed playback');
+const src = html.slice(start, end);
+eval(src + '\nglobalThis.__parse = parseYtResults; globalThis.__parsePl = parseYtPlaylists;');
+const data = JSON.parse(fs.readFileSync(process.env.LOCALAPPDATA + '/Temp/opencode/ytq4-resp.json', 'utf8'));
+const out = globalThis.__parse(data);
+console.log('parsed songs:', out.length);
+out.slice(0, 3).forEach((t) => console.log(t.ytId, '|', t.title, '|', t.artist));
+const plData = JSON.parse(fs.readFileSync(process.env.LOCALAPPDATA + '/Temp/opencode/ytqp-resp.json', 'utf8'));
+const pls = globalThis.__parsePl(plData);
+console.log('parsed playlists:', pls.length);
+pls.slice(0, 5).forEach((p) => console.log(p.browseId, '|', p.title, '|', (p.sub || '').slice(0, 50)));

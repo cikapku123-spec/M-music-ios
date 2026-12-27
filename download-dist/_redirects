@@ -1,0 +1,2 @@
+# App routes (/home, /search, /playlist, /library, /akun, /laguid/...) are
+# served by functions/[[path]].js so the browser URL is preserved for the SPA router.

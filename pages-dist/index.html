@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<title>Buka Playlist di M-Music</title>
+<meta property="og:type" content="music.playlist">
+<meta property="og:site_name" content="M-Music">
+<meta property="og:title" content="M-Music">
+<meta property="og:description" content="Ayo dengarkan playlist di M-Music sekarang!">
+<meta property="og:image" content="https://m-outh.web.app/og-logo.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="M-Music">
+<meta name="twitter:description" content="Ayo dengarkan playlist di M-Music sekarang!">
+<meta name="twitter:image" content="https://m-outh.web.app/og-logo.png">
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f0e13; color: #eceaff;
+         display: flex; min-height: 100vh; margin: 0; align-items: center; justify-content: center; }
+  .card { text-align: center; padding: 24px; max-width: 420px; }
+  a.button { display: inline-block; margin-top: 14px; padding: 14px 28px; border-radius: 50px;
+             background: #ffffff; color: #000000; font-weight: 700; text-decoration: none; font-size: 18px; }
+  img.logo { width: 96px; height: 96px; }
+  button.copy { display: inline-block; margin-top: 10px; padding: 10px 20px; border-radius: 50px;
+             background: transparent; color: #b39dff; border: 1px solid #b39dff; font-size: 14px; cursor: pointer; }
+  p { color: #b6b1c6; line-height: 1.5; }
+  ol { text-align: left; color: #b6b1c6; line-height: 1.6; }
+  #install-help { display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="logo" id="logo" src="/logo.png" alt="M-Music">
+  <h1>M-Music</h1>
+  <p id="status">Membuka playlist di aplikasi M-Music…</p>
+  <a class="button" id="open" href="#">Buka di M-Music</a>
+  <button class="copy" id="copy" type="button">Salin link aplikasi</button>
+  <div id="install-help">
+    <p><strong>Belum punya aplikasi M-Music?</strong></p>
+    <ol>
+      <li>Install M-Music dulu — minta file APK-nya ke orang yang mengirim link ini, lalu install seperti biasa.</li>
+      <li>Setelah terinstall, tap tombol <strong>“Buka di M-Music”</strong> di atas lagi.</li>
+      <li>Playlistnya akan langsung terbuka di aplikasi.</li>
+    </ol>
+  </div>
+  <p id="fallback-note">Kalau tombol di atas tidak membuka aplikasi, aplikasi M-Music mungkin belum terinstall di HP ini.</p>
+</div>
+<script>
+  var parts = location.pathname.split('/').filter(Boolean);
+  var opened = false;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) opened = true;
+  });
+  if (parts.length >= 3 && parts[0] === 'p') {
+    var target = 'mmusic://playlist/' + encodeURIComponent(parts[1]) + '/' + encodeURIComponent(parts[2]);
+    // Best effort: show the real playlist name/owner in the browser page.
+    fetch('https://firestore.googleapis.com/v1/projects/m-outh/databases/(default)/documents/publicPlaylists/' +
+      encodeURIComponent(parts[1] + '_' + parts[2]))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.fields) return;
+        var f = data.fields;
+        var name = f.name && f.name.stringValue;
+        var owner = f.ownerName && f.ownerName.stringValue;
+        if (name) {
+          document.title = name + ' - M-Music';
+          document.querySelector('h1').textContent = name;
+          if (owner) document.getElementById('status').textContent =
+            'Ayo dengarkan playlist dari "' + owner + '" di M-Music sekarang!';
+        }
+      })
+      .catch(function () {});
+    document.getElementById('open').href = target;
+    document.getElementById('copy').addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(target);
+      document.getElementById('status').textContent = 'Link aplikasi tersalin.';
+    });
+    setTimeout(function () { window.location.href = target; }, 400);
+    setTimeout(function () {
+      if (!opened) {
+        document.getElementById('install-help').style.display = 'block';
+        document.getElementById('fallback-note').style.display = 'none';
+        document.getElementById('status').textContent = 'Aplikasi belum terbuka — ikuti langkah di bawah.';
+      }
+    }, 2500);
+  }
+</script>
+</body>
+</html>

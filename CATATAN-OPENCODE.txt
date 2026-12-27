@@ -1,0 +1,252 @@
+CATATAN PROYEK M-MUSIC UNTUK OPENCODE DI WINDOWS BARU
+=====================================================
+
+TUJUAN FILE INI
+--------------
+File ini dibuat supaya OpenCode di Windows yang baru (setelah instal ulang OS)
+bisa langsung memahami proyek M-Music, status terakhir, dan cara melanjutkan
+pekerjaan tanpa harus menebak-nebak atau mengulang dari nol.
+
+IDENTITAS PROYEK
+----------------
+- Nama aplikasi : M-Music / M Music (package: com.mmusic)
+- Versi source saat catatan dibuat: 7.4.5 (versionCode 7405)
+- Android: minSdk 24, targetSdk 35, compileSdk 37
+- Bahasa/stack: Kotlin + Jetpack Compose, Media3 ExoPlayer, Firebase Auth/Firestore,
+  Coil, Ktor/OkHttp, InnerTubeX, NewPipeExtractor, WebRTC (voice call)
+- Folder proyek: C:\Users\<user>\Documents\M-Music
+- Backup utama: D:\file penting\M-Music-FULL (proyek lengkap termasuk node_modules
+  dan folder build) + D:\file penting\APK (APK jadi) + D:\file penting\M-Music
+  (salinan source bersih tanpa node_modules/build)
+
+RESTORE SETELAH INSTAL ULANG OS
+--------------------------------
+1. Salin D:\file penting\M-Music-FULL ke C:\Users\<user>\Documents\M-Music
+2. Install JDK 17 (disarankan Eclipse Temurin 17) lalu set:
+     JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot
+   (sesuaikan dengan folder hasil install)
+3. Install Android SDK command-line tools ke:
+     C:\Users\<user>\AppData\Local\Android\Sdk
+   Set:
+     ANDROID_HOME=C:\Users\<user>\AppData\Local\Android\Sdk
+     ANDROID_SDK_ROOT=C:\Users\<user>\AppData\Local\Android\Sdk
+   Accept licenses lalu install paket:
+     "platform-tools" "platforms;android-35" "platforms;android-37.0"
+     "build-tools;35.0.0" "build-tools;37.0.0"
+4. Isi/sesuaikan sdk.dir di local.properties bila path SDK berbeda.
+   local.properties juga berisi FIREBASE_API_KEY, FIREBASE_APP_ID,
+   FIREBASE_PROJECT_ID, GOOGLE_SERVER_CLIENT_ID (dari google-services.json).
+   JANGAN tulis ulang nilai-nilai itu di catatan/chat; cukup pakai file aslinya.
+5. Build:
+     gradlew.bat assembleDebug
+     gradlew.bat assembleRelease
+   Build pertama akan mengunduh distribusi Gradle + dependency dari internet
+   karena cache user (~/.gradle) tidak dibackup.
+6. File gradle yang dulu hilang sudah dibuat ulang dan harus dipertahankan:
+   settings.gradle.kts, build.gradle.kts, gradle.properties, gradlew, gradlew.bat,
+   app/build.gradle.kts, app/proguard-rules.pro
+   Versi library ada di gradle\libs.versions.toml (jangan diubah sembarangan).
+
+SIGNING / KEYSTORE (SANGAT PENTING)
+-----------------------------------
+- Keystore rilis LAMA hilang saat Windows pertama kali direset.
+  Akibatnya APK release lama (7.4.3) tidak bisa ditimpa APK baru yang dibuat
+  di sini; pengguna harus uninstall sekali lalu install ulang.
+- Keystore BARU yang sekarang dipakai:
+    mmusic-release.jks
+    keystore.properties   <- berisi password, JANGAN dihapus, JANGAN disebar.
+  Keduanya ada di root proyek dan di backup D.
+- Release final terakhir:
+    app\build\outputs\apk\release\app-release.apk
+    SHA-256: 79FB5C59808C4124B44BE77A52B2B13FB0027706EE9D29BAD2CFD77877B1DE37
+  Salinan identik ada di D:\file penting\APK\M-Music-7.4.5.apk.
+- Setelah pengguna pindah ke tanda tangan baru ini, update berikutnya lewat
+  tombol "Cek Update Aplikasi" harus berjalan normal selama keystore di atas dijaga.
+
+FIREBASE
+--------
+- Project: m-outh (package com.mmusic), file app\google-services.json sudah dipasang.
+- Plugin google-services di app/build.gradle.kts diterapkan HANYA bila file
+  google-services.json ada. Tanpa file itu: login Google & Firebase (chat/sync)
+  tidak aktif, hanya login lokal perangkat.
+- File firestore.rules di root proyek sudah diperbarui:
+  * users/{uid} hanya pemilik (profilePhoto boleh dibaca user login lain)
+  * userDirectory & usernames
+  * chats + messages: member saja; update pesan hanya readBy/reactions,
+    edit text hanya pengirim; text boleh kosong untuk foto/video/voice note
+  * chats/{chatId}/voiceCalls + candidates untuk signaling voice call
+  * publicPlaylists: owner edit semua; kolaborator boleh menambah lagu
+    tanpa mengubah owner/collaborators
+  * inbox (admin revan@admin.mmusic), appStatsEvents (huruf S besar!),
+    appConfig/mediaServer read publik
+  PENTING: rules ini harus di-Publish di Firebase Console / firebase deploy
+  --only firestore:rules agar efek di server. Jangan asumsikan sudah live;
+  cek dulu bila ada error PERMISSION_DENIED di chat.
+
+FITUR ANDROID YANG SUDAH DIKERJAKAN (BUKAN DUMMY)
+--------------------------------------------------
+Musik & player:
+- Playback lewat MediaSessionService (app\src\main\java\com\mmusic\playback)
+  + cache audio LRU, headers stream YouTube, file lokal via MediaStore.
+- Lirik sinkron, poster lagu/playlist, PiP video, lock-screen lyrics.
+- Sleep timer: tombol timer di NowPlaying (pill Selanjutnya),
+  fade-out 10 detik terakhir lalu pause. Kode: AppViewModel.setSleepTimer.
+- Statistik dengar tersimpan per akun (SharedPreferences mmusic_stats):
+  total putaran/detik, minggu ini, lagu & artis teratas, tombol reset.
+  UI: Kartu "Statistik dengar" di Akun -> Pemutaran.
+- EQ sungguhan: app\src\main\java\com\mmusic\playback\AudioEffects.kt
+  Preset Flat/Bass/Vocal/Acoustic/Pop/Rock/Classical/Treble +
+  slider Bass Boost & Virtualizer. Efek menempel ke audioSessionId player
+  di PlaybackService dan berubah langsung dari Pengaturan -> Pemutaran
+  (prefs "mmusic_audiofx"). Permission MODIFY_AUDIO_SETTINGS sudah ada.
+- Widget home screen: app\src\main\java\com\mmusic\playback\MMusicWidget.kt
+  + res/layout/widget_mmusic.xml, res/xml/widget_mmusic_info.xml,
+  receiver terdaftar di AndroidManifest. Terhubung ke MediaSession:
+  judul/artis/cover, prev/toggle/next. Tambahkan widget dari launcher HP.
+
+Chat SDM (direct message):
+- Kontak Firestore users/{uid}/contacts, chats/{chatId}, messages.
+- Namai kontak: field customName per pemilik (ChatContact.shownName).
+  Tombol pensil di halaman profil kontak; tampil di daftar chat & header.
+  Tersimpan lokal (prefs) + sync ke dokumen kontak sendiri.
+- Kirim foto (kompres JPEG), video (maks 100 MB), voice note (AAC, maks 15 mnt).
+  Upload: media server sendiri dulu, fallback Cloudinary
+  (cloud "a5qq7uhw", unsigned preset "cloudmedia" — hardcoded di
+  data/chat/CloudinaryUploader.kt), foto fallback inline base64 kecil.
+- Kirim lagu/playlist ke chat: dari menu lagu long-press ("Kirim ke chat")
+  dan tombol share di halaman playlist ("Bagikan link" / "Kirim ke chat").
+  Link playlist publik memakai https://mmusic-app.pages.dev/p/{owner}/{id}
+  (App Link autoVerify) + mmusic://playlist/{owner}/{id}.
+  Link lagu: https://musicm.pages.dev/laguid/{slug}/play/{videoId}
+  (songShareUrl di data/OnlineSong.kt).
+- Kartu link di bubble chat (parseChatLink di ChatScreen.kt):
+  * Kartu lagu -> preview liquid glass (cover blur di belakang sheet,
+    tema netral putih, tombol Putar putih) + "Berikutnya".
+    Artis dibaca dari baris teks share "Judul - Artis".
+    Semua link lagu dalam satu pesan menjadi antrean putar,
+    jadi "Antrean selanjutnya" terisi saat memutar dari share playlist.
+  * Kartu playlist -> langsung membuka HALAMAN DETAIL PLAYLIST
+    (bukan preview sheet, bukan Library). Header search + toggle
+    Beranda/Playlist disembunyikan saat detail playlist terbuka.
+- Mini player & nav capsule disembunyikan selama di tab Chat;
+  muncul lagi di tab lain. Lagu yang diputar dari chat tetap jalan di background.
+- Typing indicator (field typing di dokumen chat, TTL 6 detik),
+  reaksi emoji per pesan, edit pesan sendiri bertanda "(diedit)",
+  teruskan/forward pesan (teks & media) ke kontak lain.
+- Tombol video call SUDAH DIHAPUS sesuai permintaan (header kontak memanjang).
+  Voice call justru sudah dibuat (lihat bawah) — jangan tambahkan lagi
+  tombol video call yang hanya menampilkan toast.
+
+Voice call (1:1, WebRTC audio):
+- Dependency: com.infobip:google-webrtc:1.0.45036
+  (org.webrtc:google-webrtc TIDAK ada di Maven Central/Google;
+   JavaAudioDeviceModule ada di package org.webrtc.audio).
+- File: data/chat/VoiceCallManager.kt (peer connection, mic/speaker routing),
+  signaling di ChatRepository (chats/{chatId}/voiceCalls/{callId} + candidates),
+  state di AppViewModel (startVoiceCall/acceptVoiceCall/declineVoiceCall/
+  endVoiceCall/toggleVoiceMute/toggleVoiceSpeaker, listener panggilan masuk
+  collectionGroup), UI di ui/VoiceCallOverlay.kt + tombol telepon di ChatTopBar.
+- Permission: RECORD_AUDIO (runtime). Manifest juga berisi CAMERA (dari
+  persiapan lama) dan MODIFY_AUDIO_SETTINGS.
+- Status verifikasi: BUILD lolos, tapi panggilan dua arah BELUM dites penuh
+  di dua HP (device sempat tidak terdeteksi ADB). Pakai STUN Google saja,
+  BELUM ada TURN — jaringan tertentu bisa gagal connect; pertimbangkan
+  menambah TURN server bila ada keluhan.
+- Syarat: kedua pihak login Firebase, online, rules voiceCalls terPublish.
+
+Download & playlist:
+- Unduhan memakai DownloadManager sistem; manajer di Library tab Download:
+  progres per byte yang diperbarui dari ViewModel.refreshDownloadProgress,
+  tekan lama kartu -> Batalkan / Coba lagi / Hapus.
+- Playlist kolaboratif: UserPlaylist.collaborators (uid), disync sebagai
+  field collaborators+collaborative di dokumen publicPlaylists.
+  Undang dari detail playlist Anda -> tombol Kolaborator -> isi @username.
+  Kolaborator yang membuka playlist publik lewat menu lagu bisa
+  "Tambah ke playlist bersama" (addSongToPublicPlaylist membaca ulang
+  dokumen dulu agar edit bersamaan tidak saling menimpa).
+- Playlist publik harus publik dulu untuk dibagikan/diundang.
+
+WEB (download-dist)
+-------------------
+- Web app utama: download-dist\app\index.html ("M-Music Web"),
+  disajikan di musicm.pages.dev lewat Pages Functions (functions/[[path]].js
+  menyajikan /app/index.html untuk route /laguid/... dan /playlist/...).
+- Perbaikan yang sudah dibuat di source web:
+  * effectiveDur(): stream menerima duration=Infinity, jadi durasi bar &
+    seek memakai metadata lagu (durMs) sebagai fallback. Lagu dari deep link
+    sekarang mengambil durasi dari search proxy (/api/yt/search).
+  * setPlayingIcon() aman dari elemen null + disegarkan tiap 500 ms.
+  * Tombol X player: lagu berikut/prev memakai replaceState dan X kembali
+    ke halaman asal (songEntryPath), tidak lagi ke lagu sebelumnya.
+  * Tombol "Cek Update Aplikasi" DIHAPUS dari halaman Tentang web
+    (tag versi web 7.4.5).
+- PENTING: perbaikan web di atas BARU di source lokal; situs live
+  musicm.pages.dev masih menampilkan perilaku lama sampai download-dist
+  di-deploy ulang (Cloudflare Pages). Screenshot pengguna terakhir masih
+  menunjukkan durasi --:-- dan ikon play diam — itu live lama, bukan source.
+- Halaman lain: download-dist\index.html (landing), docs/, dashboard-dist
+  (admin statistik, export rules appStatsEvents di halamannya),
+  hosting\index.html (landing share), worker/, server/, media-server/.
+
+UPDATE APLIKASI (in-app updater)
+--------------------------------
+- App mengecek https://m-outh.web.app/version.json
+  (AppViewModel.checkForUpdates, bandingkan versionCode, unduh APK dari apkUrl,
+  pasang via FileProvider; permission REQUEST_INSTALL_PACKAGES ada).
+- hosting\version.json di source sudah 7405 / 7.4.5, TAPI apkUrl-nya masih
+  menunjuk upload Catbox build SEBELUMNYA (tanpa fitur-fitur terbaru, meski
+  versionCode & tanda tangan sama). SEBELUM deploy version.json:
+  upload dulu APK release final terbaru (hash di atas) ke Catbox/hosting,
+  ganti apkUrl dengan direct link barunya, barulah deploy hosting.
+- Terakhir kali dicek live masih 7403 / 7.4.3 — SELALU cek live dulu:
+    curl https://m-outh.web.app/version.json
+- Deploy hosting: firebase.json sudah berisi konfigurasi hosting (folder
+  hosting/) + firestore rules. Perintah:
+    npx firebase-tools deploy --only hosting
+    npx firebase-tools deploy --only firestore:rules
+  Di mesin lama login CLI gagal karena jaringan memblokir
+  auth.firebase.tools/attest; bila terulang, pakai jaringan/VPN lain
+  atau deploy manual lewat Firebase Console.
+- Gofile: https://gofile.io/d/Z2VbIPMd berisi APK 7.4.5 SEBELUM fitur terbaru.
+  Gofile gratis TIDAK memberi direct link (API: error-notPremium) dan sering
+  rate-limit ("Slow down a moment") — jangan jadikan apkUrl utama.
+
+DEVICE / ADB
+------------
+- ADB ada di %LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe
+- HP pengguna terdeteksi dengan serial "emulator-5554" (model SM-S9280).
+  Itu HP FISIK yang dinamai begitu, BUKAN emulator sungguhan.
+- Terakhir dicek HP itu sudah memakai APK release final terbaru
+  (hash sama dengan SHA-256 di atas, versionCode 7405).
+- Perintah cek: adb devices -l ; adb shell dumpsys package com.mmusic
+
+BATASAN & HAL YANG BELUM SELESAI
+--------------------------------
+- Voice call: belum dites dua HP; tidak ada TURN; tidak ada video call
+  (sengaja tombolnya dihapus, hanya voice).
+- Web live belum tentu memakai source web terbaru (perlu deploy ulang).
+- apkUrl version.json belum menunjuk APK final terbaru (lihat bagian updater).
+- Keystore lama hilang permanen (kecuali ditemukan backup lain):
+  jangan hapus keystore baru di bagian SIGNING.
+
+CARA MELANJUTKAN YANG DISARANKAN
+--------------------------------
+1. Restore & build ulang (assembleDebug) untuk memastikan environment baru sehat.
+2. Cek live: version.json, musicm.pages.dev, dan rules Firestore.
+3. Deploy hosting (setelah apkUrl diganti APK final) + publish firestore.rules.
+4. Deploy ulang download-dist ke musicm.pages.dev, lalu tes di browser:
+   buka link lagu, pastikan durasi terisi, ikon berubah saat play/pause,
+   tombol X kembali ke halaman asal.
+5. Tes voice call dengan dua akun di dua HP; bila gagal connect di jaringan
+   tertentu, tambahkan TURN server di VoiceCallManager.
+6. Fitur lanjutan yang masuk akal berikutnya: Android Auto, unduh terjadwal/
+   manajer download lanjutan, komentar playlist, atau notifikasi panggilan
+   masuk saat app tertutup (sekarang alert hanya muncul saat app & listener aktif).
+
+CATATAN KECIL UNTUK OPENCODE
+----------------------------
+- Jangan mengubah file sumber tanpa diminta (pengguna sensitif soal ini).
+- Jangan menampilkan secret (password keystore, API key) di chat.
+- Bila pengguna bilang "di HP masih lama/error", cek dulu: versi terpasang
+  (ADB), versi live (version.json), dan apakah yang dilihat adalah live lama.
+- Bahasa pengguna: Indonesia santai. Jawab dengan jelas dan langsung.

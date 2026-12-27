@@ -1,0 +1,19 @@
+{
+  "name": "mmusic-media-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted media store for M-Music chat media (upload with Firebase ID token, public capability URLs, Cloudflare quick tunnel).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-media-server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "busboy": "^1.6.0"
+  }
+}

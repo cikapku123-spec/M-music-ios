@@ -1,0 +1,26 @@
+# Secrets — never commit
+local.properties
+keystore.properties
+*.jks
+*.keystore
+google-services.json
+
+# Build outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+shared/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Node / server bits
+node_modules/
+server/node_modules/
+media-server/node_modules/
+
+# OS / editor
+.DS_Store
+.idea/
+*.iml

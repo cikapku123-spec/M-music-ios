@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>Dashboard Admin M-Music</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #000; color: #eceaff; margin: 0; line-height: 1.55; }
+  a { color: #eceaff; }
+  .hidden { display: none !important; }
+
+  /* login */
+  .loginwrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .logincard { width: 100%; max-width: 380px; background: #0d0d14; border: 1px solid #1e1d29;
+               border-radius: 24px; padding: 34px 28px; text-align: center; }
+  .logincard img { width: 72px; height: 72px; }
+  .logincard h1 { font-size: 23px; margin: 12px 0 4px; }
+  .logincard p.sub { color: #8f8aa3; font-size: 13.5px; margin: 0 0 22px; }
+  .field { text-align: left; margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; color: #8f8aa3; margin-bottom: 6px; text-transform: uppercase; }
+  .field input { width: 100%; padding: 13px 15px; border-radius: 12px; border: 1px solid #2a2938;
+                 background: #101018; color: #eceaff; font-size: 15px; }
+  .field input:focus { outline: 1px solid #55506e; }
+  .loginbtn { width: 100%; padding: 14px; border: none; border-radius: 50px; background: #fff; color: #000;
+              font-weight: 800; font-size: 16px; cursor: pointer; margin-top: 6px; }
+  .loginbtn:disabled { background: #2a2938; color: #6f6a82; }
+  .err { color: #ff8a80; font-size: 13.5px; min-height: 20px; margin: 10px 0 0; }
+
+  /* dashboard */
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #1b1a26;
+            position: sticky; top: 0; background: rgba(0,0,0,.92); backdrop-filter: blur(10px); z-index: 5; }
+  .topbar img { width: 32px; height: 32px; }
+  .topbar .tt { flex: 1; min-width: 0; }
+  .topbar .tt strong { display: block; font-size: 17px; }
+  .topbar .tt span { color: #8f8aa3; font-size: 12.5px; }
+  .topbar button { background: #14131d; border: 1px solid #2a2938; color: #eceaff; border-radius: 50px;
+                   padding: 9px 16px; font-size: 13.5px; cursor: pointer; font-weight: 600; }
+  .topbar button:hover { border-color: #55506e; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 70px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat { background: #0d0d14; border: 1px solid #1e1d29; border-radius: 18px; padding: 18px; }
+  .stat .k { font-size: 11.5px; font-weight: 700; letter-spacing: 1.6px; color: #8f8aa3; text-transform: uppercase; }
+  .stat .v { font-size: 32px; font-weight: 800; margin: 4px 0 2px; }
+  .stat .s { color: #a49fb8; font-size: 13px; }
+  .panel { background: #0d0d14; border: 1px solid #1e1d29; border-radius: 18px; padding: 20px; margin-top: 14px; }
+  .panel h2 { font-size: 17px; margin: 0 0 4px; }
+  .panel .psub { color: #8f8aa3; font-size: 13px; margin: 0 0 14px; }
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 150px; padding-top: 10px; }
+  .chart .bar { flex: 1; background: #ffffff; border-radius: 6px 6px 0 0; min-height: 3px; position: relative; }
+  .chartlabels { display: flex; gap: 6px; margin-top: 6px; }
+  .chartlabels span { flex: 1; text-align: center; font-size: 10.5px; color: #6f6a82; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: #eceaff; padding: 9px 10px; border-bottom: 1px solid #2a2938; }
+  td { color: #b6b1c6; padding: 9px 10px; border-bottom: 1px solid #1c1b28; vertical-align: top; }
+  td.strong { color: #eceaff; }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 50px;
+         background: #1d1c2b; border: 1px solid #2c2a3a; color: #d8d3ea; }
+  .warnbox { background: #1a140d; border: 1px solid #4a381e; border-left: 4px solid #ffb04d; border-radius: 12px;
+             padding: 16px; margin-top: 14px; font-size: 14px; color: #e8dcc8; }
+  .warnbox code { display: block; white-space: pre-wrap; background: #0d0b08; border: 1px solid #2c2114;
+                  border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 12.5px; color: #ffd9a0; overflow-x: auto; }
+  .empty { color: #6f6a82; font-size: 14px; padding: 18px 0 6px; text-align: center; }
+  .foot { color: #6f6a82; font-size: 12.5px; text-align: center; margin-top: 34px; }
+</style>
+</head>
+<body>
+
+<div class="loginwrap" id="loginView">
+  <form class="logincard" id="loginForm">
+    <img src="/logo.png" alt="Logo M-Music">
+    <h1>Dashboard Admin</h1>
+    <p class="sub">M-Music Analytics · Khusus admin</p>
+    <div class="field">
+      <label for="email">Gmail Admin</label>
+      <input id="email" type="email" value="admin@admin.com" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label for="password">Kata Sandi</label>
+      <input id="password" type="password" placeholder="••••••••••" autocomplete="current-password" required>
+    </div>
+    <button class="loginbtn" id="loginBtn" type="submit">Masuk Dashboard</button>
+    <p class="err" id="loginErr"></p>
+  </form>
+</div>
+
+<div id="appView" class="hidden">
+  <div class="topbar">
+    <img src="/logo.png" alt="Logo M-Music">
+    <div class="tt">
+      <strong>Dashboard Admin</strong>
+      <span id="whoami">admin@admin.com</span>
+    </div>
+    <button id="refreshBtn" type="button">↻ Muat ulang</button>
+    <button id="logoutBtn" type="button">Keluar</button>
+  </div>
+
+  <div class="wrap">
+    <div class="warnbox hidden" id="rulesWarn">
+      <strong>Data event belum bisa dibaca (izin Firestore).</strong><br>
+      Tempel aturan berikut di Firebase Console → m-outh → Firestore Database → Rules, lalu Publish:
+      <code>match /appStatsEvents/{id} {
+  allow create: if request.auth != null;
+  allow read: if request.auth != null
+    && request.auth.token.email == "admin@admin.com";
+}</code>
+      Playlist publik di bawah tetap bisa dibaca tanpa aturan ini.
+    </div>
+
+    <div class="stats" id="statsGrid">
+      <div class="stat"><div class="k">Pengguna aktif 24 jam</div><div class="v" id="stActive24">–</div><div class="s">perangkat/akun unik</div></div>
+      <div class="stat"><div class="k">Aktif 7 hari</div><div class="v" id="stActive7">–</div><div class="s">perangkat/akun unik</div></div>
+      <div class="stat"><div class="k">Sedang mendengarkan</div><div class="v" id="stListening">–</div><div class="s">5 menit terakhir</div></div>
+      <div class="stat"><div class="k">Total unduhan lagu</div><div class="v" id="stDownloads">–</div><div class="s">download selesai</div></div>
+      <div class="stat"><div class="k">Total putar lagu</div><div class="v" id="stPlays">–</div><div class="s">semua event putar</div></div>
+      <div class="stat"><div class="k">Playlist publik</div><div class="v" id="stPlaylists">–</div><div class="s">dibuat pengguna</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Aktivitas Aplikasi — 14 Hari Terakhir</h2>
+      <p class="psub">Jumlah event (buka aplikasi, putar, mendengarkan, unduhan) per hari.</p>
+      <div class="chart" id="chart"></div>
+      <div class="chartlabels" id="chartLabels"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Lagu Paling Sering Diputar</h2>
+      <p class="psub">Dari event putar tercatat.</p>
+      <table><thead><tr><th>#</th><th>Lagu</th><th>Artis</th><th>Putar</th></tr></thead><tbody id="topSongs"></tbody></table>
+      <p class="empty hidden" id="topSongsEmpty">Belum ada data putaran. Event mulai tercatat setelah aplikasi versi terbaru mencatatnya.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Playlist Pengguna (Publik)</h2>
+      <p class="psub">Playlist buatan pengguna yang diatur publik.</p>
+      <table><thead><tr><th>Playlist</th><th>Pembuat</th><th>Lagu</th><th>Terakhir diubah</th></tr></thead><tbody id="playlistRows"></tbody></table>
+      <p class="empty hidden" id="playlistEmpty">Belum ada playlist publik.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Aktivitas Terakhir</h2>
+      <p class="psub">Event terbaru dari aplikasi pengguna.</p>
+      <table><thead><tr><th>Jenis</th><th>Judul / Artis</th><th>Versi</th><th>Waktu</th></tr></thead><tbody id="eventRows"></tbody></table>
+      <p class="empty hidden" id="eventEmpty">Belum ada event tercatat.</p>
+    </div>
+
+    <p class="foot">Dashboard Admin M-Music · Data event dari aplikasi pengguna (appStatsEvents) &amp; playlist publik Firestore.</p>
+  </div>
+</div>
+
+<script>
+  var API_KEY = "AIzaSyCcRAVW7fM3hGHGfKkTIUk1vLBnUFCE4wI";
+  var PROJECT = "m-outh";
+  var ADMIN_EMAIL = "admin@admin.com";
+  var token = sessionStorage.getItem('mm_admin_token') || '';
+  var refreshTokenVal = sessionStorage.getItem('mm_admin_refresh') || '';
+  var refreshPromise = null;
+
+  function refreshAccessToken() {
+    if (!refreshTokenVal) return Promise.resolve(false);
+    if (refreshPromise) return refreshPromise;
+    refreshPromise = fetch('https://securetoken.googleapis.com/v1/token?key=' + API_KEY, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(refreshTokenVal)
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+      refreshPromise = null;
+      if (!data || !data.id_token) return false;
+      token = data.id_token;
+      sessionStorage.setItem('mm_admin_token', token);
+      if (data.refresh_token) {
+        refreshTokenVal = data.refresh_token;
+        sessionStorage.setItem('mm_admin_refresh', refreshTokenVal);
+      }
+      return true;
+    }).catch(function () { refreshPromise = null; return false; });
+    return refreshPromise;
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function fmtTime(ts) {
+    if (!ts) return '–';
+    try { return new Date(ts).toLocaleString('id-ID'); } catch (e) { return String(ts); }
+  }
+  function fieldVal(v) {
+    if (!v || typeof v !== 'object') return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('integerValue' in v) return parseInt(v.integerValue, 10);
+    if ('doubleValue' in v) return v.doubleValue;
+    if ('booleanValue' in v) return v.booleanValue;
+    if ('timestampValue' in v) return v.timestampValue;
+    return null;
+  }
+  function fieldsOf(doc) {
+    var out = {}, f = (doc && doc.fields) || {};
+    Object.keys(f).forEach(function (k) { out[k] = fieldVal(f[k]); });
+    return out;
+  }
+  function tsOf(v) {
+    if (typeof v === 'number') return v;
+    if (typeof v === 'string') {
+      var n = parseInt(v, 10);
+      if (!isNaN(n) && String(n) === v.trim()) return n;
+      var t = Date.parse(v);
+      return isNaN(t) ? 0 : t;
+    }
+    return 0;
+  }
+
+  function runQuery(collectionId, limit, orderField) {
+    return runQueryOnce(collectionId, limit, orderField).catch(function (err) {
+      if (err && (err.status === 401 || err.status === 403)) {
+        return refreshAccessToken().then(function (ok) {
+          if (!ok) throw err;
+          return runQueryOnce(collectionId, limit, orderField);
+        });
+      }
+      throw err;
+    });
+  }
+  function runQueryOnce(collectionId, limit, orderField) {
+    var q = { structuredQuery: { from: [{ collectionId: collectionId }], limit: limit } };
+    if (orderField) {
+      q.structuredQuery.orderBy = [{ field: { fieldPath: orderField }, direction: 'DESCENDING' }];
+    }
+    return fetch('https://firestore.googleapis.com/v1/projects/' + PROJECT +
+      '/databases/(default)/documents:runQuery', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify(q)
+    }).then(function (r) {
+      if (!r.ok) {
+        return r.text().then(function (t) {
+          var err = new Error('HTTP ' + r.status);
+          err.status = r.status; err.body = t;
+          throw err;
+        });
+      }
+      return r.json();
+    }).then(function (rows) {
+      return (rows || []).filter(function (x) { return x.document; })
+        .map(function (x) { return fieldsOf(x.document); });
+    });
+  }
+
+  function uniqUid(events, sinceTs, types) {
+    var set = {};
+    events.forEach(function (e) {
+      if (e.ts >= sinceTs && (!types || types.indexOf(e.type) !== -1) && e.uid) set[e.uid] = 1;
+    });
+    return Object.keys(set).length;
+  }
+
+  function render(events, playlists) {
+    var now = Date.now();
+    events.forEach(function (e) { e.ts = tsOf(e.ts); });
+    $('stActive24').textContent = uniqUid(events, now - 86400000);
+    $('stActive7').textContent = uniqUid(events, now - 7 * 86400000);
+    var listening = {};
+    events.forEach(function (e) {
+      if (e.ts >= now - 5 * 60000 && (e.type === 'listening' || e.type === 'play') && e.uid) listening[e.uid] = 1;
+    });
+    $('stListening').textContent = Object.keys(listening).length;
+    $('stDownloads').textContent = events.filter(function (e) { return e.type === 'download'; }).length;
+    $('stPlays').textContent = events.filter(function (e) { return e.type === 'play'; }).length;
+    $('stPlaylists').textContent = playlists.length;
+
+    // 14-day chart (all event types)
+    var days = [], counts = [];
+    for (var i = 13; i >= 0; i--) {
+      var d = new Date(now - i * 86400000);
+      var key = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+      days.push(key); counts.push(0);
+    }
+    events.forEach(function (e) {
+      var d = new Date(e.ts);
+      var key = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+      var idx = days.indexOf(key);
+      if (idx >= 0) counts[idx]++;
+    });
+    var max = Math.max.apply(null, counts.concat([1]));
+    $('chart').innerHTML = counts.map(function (c) {
+      return '<div class="bar" style="height:' + Math.max(2, Math.round(c / max * 100)) + '%" title="' + c + ' event"></div>';
+    }).join('');
+    $('chartLabels').innerHTML = days.map(function (k) {
+      var parts = k.split('-');
+      return '<span>' + parts[2] + '/' + (parseInt(parts[1], 10) + 1) + '</span>';
+    }).join('');
+
+    // Top songs
+    var byTitle = {};
+    events.forEach(function (e) {
+      if (e.type === 'play' && e.title) {
+        var k = e.title + '|' + (e.artist || '');
+        byTitle[k] = byTitle[k] || { title: e.title, artist: e.artist || '', n: 0 };
+        byTitle[k].n++;
+      }
+    });
+    var top = Object.keys(byTitle).map(function (k) { return byTitle[k]; })
+      .sort(function (a, b) { return b.n - a.n; }).slice(0, 10);
+    $('topSongs').innerHTML = top.map(function (s, i) {
+      return '<tr><td>' + (i + 1) + '</td><td class="strong">' + esc(s.title) + '</td><td>' + esc(s.artist) + '</td><td>' + s.n + '</td></tr>';
+    }).join('');
+    $('topSongsEmpty').classList.toggle('hidden', top.length > 0);
+
+    // Playlists
+    $('playlistRows').innerHTML = playlists.map(function (p) {
+      var n = typeof p.songCount === 'number' ? p.songCount : '–';
+      if (n === '–' && typeof p.songsJson === 'string') {
+        try { n = JSON.parse(p.songsJson).length; } catch (e) { n = '–'; }
+      }
+      var updated = p.updatedAt || p.createdAt || '';
+      return '<tr><td class="strong">' + esc(p.name || '(tanpa nama)') + '</td><td>' +
+        esc(p.ownerName || '–') + '</td><td>' + n + '</td><td>' + esc(typeof updated === 'number' ? fmtTime(updated) : String(updated || '–')) + '</td></tr>';
+    }).join('');
+    $('playlistEmpty').classList.toggle('hidden', playlists.length > 0);
+
+    // Recent events
+    var recent = events.slice(0, 30);
+    $('eventRows').innerHTML = recent.map(function (e) {
+      var label = e.title ? (e.title + (e.artist ? ' — ' + e.artist : '')) : '–';
+      return '<tr><td><span class="tag">' + esc(e.type || '–') + '</span></td><td>' + esc(label) +
+        '</td><td>' + esc(e.v || '–') + '</td><td>' + fmtTime(e.ts) + '</td></tr>';
+    }).join('');
+    $('eventEmpty').classList.toggle('hidden', recent.length > 0);
+  }
+
+  function loadData() {
+    $('rulesWarn').classList.add('hidden');
+    var eventsP = runQuery('appStatsEvents', 1000, 'ts').catch(function (err) {
+      if (err.status === 403 || err.status === 401) $('rulesWarn').classList.remove('hidden');
+      return [];
+    });
+    var playlistsP = runQuery('publicPlaylists', 300, null).catch(function () { return []; });
+    return Promise.all([eventsP, playlistsP]).then(function (res) { render(res[0], res[1]); });
+  }
+
+  function enterApp() {
+    $('loginView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    loadData();
+  }
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = $('email').value.trim().toLowerCase();
+    var password = $('password').value;
+    var btn = $('loginBtn');
+    btn.disabled = true;
+    $('loginErr').textContent = '';
+    fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + API_KEY, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      btn.disabled = false;
+      if (!data.idToken) {
+        $('loginErr').textContent = 'Login gagal: ' + ((data.error && data.error.message) || 'periksa email & kata sandi');
+        return;
+      }
+      if (String(data.email || '').toLowerCase() !== ADMIN_EMAIL) {
+        $('loginErr').textContent = 'Akun ini bukan admin.';
+        return;
+      }
+      token = data.idToken;
+      sessionStorage.setItem('mm_admin_token', token);
+      refreshTokenVal = data.refreshToken || '';
+      if (refreshTokenVal) sessionStorage.setItem('mm_admin_refresh', refreshTokenVal);
+      enterApp();
+    }).catch(function () {
+      btn.disabled = false;
+      $('loginErr').textContent = 'Tidak bisa terhubung. Periksa internetmu lalu coba lagi.';
+    });
+  });
+
+  $('refreshBtn').addEventListener('click', loadData);
+  $('logoutBtn').addEventListener('click', function () {
+    token = '';
+    refreshTokenVal = '';
+    sessionStorage.removeItem('mm_admin_token');
+    sessionStorage.removeItem('mm_admin_refresh');
+    $('appView').classList.add('hidden');
+    $('loginView').classList.remove('hidden');
+  });
+
+  if (token) enterApp();
+</script>
+</body>
+</html>

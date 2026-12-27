@@ -1,0 +1,61 @@
+name: Build unsigned IPA
+
+# iOS cannot be built on Windows. This workflow runs on a macOS runner:
+# it builds the Kotlin Multiplatform :shared framework, generates the Xcode
+# project with XcodeGen, builds the app unsigned, and packages an .ipa.
+# The .ipa is UNSIGNED: install it with a signer (AltStore / SideStore /
+# TrollStore) or re-sign with an Apple Developer account.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shared/**"
+      - "iosApp/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - ".github/workflows/ios-build.yml"
+
+jobs:
+  ios-ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build shared iOS framework (device, release)
+        run: ./gradlew :shared:linkReleaseFrameworkIosArm64 --no-daemon
+
+      - name: Generate Xcode project
+        working-directory: iosApp
+        run: xcodegen generate
+
+      - name: Build app (unsigned)
+        run: |
+          xcodebuild -project iosApp/MMusic.xcodeproj \
+            -scheme MMusic \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build-dd \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package unsigned .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build-dd/Build/Products/Release-iphoneos/MMusic.app Payload/
+          zip -qry MMusic-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MMusic-unsigned-ipa
+          path: MMusic-unsigned.ipa

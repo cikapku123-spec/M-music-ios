@@ -1,0 +1,138 @@
+package com.mmusic.ui.components
+
+import android.view.View
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import com.example.liquidglass.LiquidGlassFab
+import com.example.liquidglass.LiquidGlassTabBar
+import com.mmusic.R
+
+/**
+ * Floating bottom navigation built on the real Liquid Glass library
+ * (QWEA0/Liquid-Glass-Android): a glass tab bar whose selection indicator is a
+ * refracting glass droplet that slides between tabs with overshoot and liquid
+ * stretch (and can be dragged), plus a glass search button.
+ *
+ * The glass views are hosted through [AndroidView]; their backdrop is the
+ * activity's content view, so they refract whatever the app draws behind them.
+ */
+@Composable
+fun LiquidNavBar(
+    selectedTab: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptic = LocalHapticFeedback.current
+    val contentView = remember {
+        LocalView.current.rootView.findViewById<View>(android.R.id.content)
+    }
+    val routes = remember { listOf(0, 1, 4, 3) }
+    val selectedIndex = routes.indexOf(selectedTab).coerceAtLeast(0)
+    val latestSelected by rememberUpdatedState(selectedTab)
+    val select: (Int) -> Unit = { route ->
+        if (route != latestSelected) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onSelect(route)
+        }
+    }
+
+    val dark = MaterialTheme.colorScheme.background.luminanceIsDark()
+    val iconTint = MaterialTheme.colorScheme.onSurface.toArgb()
+    val normalTint = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
+
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        AndroidView(
+            modifier = Modifier
+                .weight(1f)
+                .height(64.dp),
+            factory = { ctx ->
+                LiquidGlassTabBar(ctx).apply {
+                    enableDynamicBackground = true
+                    enableAdaptiveTint = true
+                    backdropSource = contentView
+                    setTabs(
+                        listOf(
+                            LiquidGlassTabBar.TabItem(
+                                "Beranda",
+                                ContextCompat.getDrawable(ctx, R.drawable.ic_home_on),
+                            ),
+                            LiquidGlassTabBar.TabItem(
+                                "Playlist",
+                                ContextCompat.getDrawable(ctx, R.drawable.ic_playlist_on),
+                            ),
+                            LiquidGlassTabBar.TabItem(
+                                "Library",
+                                ContextCompat.getDrawable(ctx, R.drawable.ic_library_on),
+                            ),
+                            LiquidGlassTabBar.TabItem(
+                                "Akun",
+                                ContextCompat.getDrawable(ctx, R.drawable.ic_account_on),
+                            ),
+                        ),
+                    )
+                }
+            },
+            update = { bar ->
+                bar.selectedTintColor = iconTint
+                bar.onTabSelected = { index -> select(routes[index]) }
+                if (bar.selectedIndex != selectedIndex) bar.selectedIndex = selectedIndex
+            },
+        )
+
+        Spacer(Modifier.width(12.dp))
+
+        val searchScale by animateFloatAsState(
+            targetValue = if (selectedTab == 2) 1.1f else 1f,
+            animationSpec = spring(dampingRatio = 0.55f, stiffness = 420f),
+            label = "searchGlassScale",
+        )
+        AndroidView(
+            modifier = Modifier
+                .size(56.dp)
+                .graphicsLayer {
+                    scaleX = searchScale
+                    scaleY = searchScale
+                },
+            factory = { ctx ->
+                LiquidGlassFab(ctx).apply {
+                    enableDynamicBackground = true
+                    enableAdaptiveTint = true
+                    backdropSource = contentView
+                    setIconResource(R.drawable.ic_search_custom)
+                    setOnClickListener { select(2) }
+                }
+            },
+            update = { fab ->
+                fab.setIconTint(if (selectedTab == 2) iconTint else normalTint)
+                fab.contentDescription = "Cari"
+            },
+        )
+    }
+}
+
+/** True when the theme background is dark, used for glass contrast choices. */
+private fun androidx.compose.ui.graphics.Color.luminanceIsDark(): Boolean =
+    androidx.compose.ui.graphics.luminance() < 0.5f
+
+private val androidx.compose.ui.graphics.Color.luminance: () -> Float
+    get() = { androidx.compose.ui.graphics.luminance(this) }

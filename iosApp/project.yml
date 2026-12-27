@@ -1,0 +1,38 @@
+name: MMusic
+options:
+  bundleIdPrefix: com.mmusic
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "7.4.7"
+    CURRENT_PROJECT_VERSION: "7407"
+targets:
+  MMusic:
+    type: application
+    platform: iOS
+    sources:
+      - iosApp
+    dependencies:
+      - framework: ../shared/build/bin/iosArm64/releaseFramework/Shared.framework
+        embed: true
+    info:
+      path: iosApp/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mmusic.ios
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+schemes:
+  MMusic:
+    build:
+      targets:
+        MMusic: all
+    run:
+      config: Debug
+    archive:
+      config: Release

@@ -1,0 +1,455 @@
+CATATAN LENGKAP PROYEK M-MUSIC UNTUK OPENCODE DI WINDOWS BARU
+================================================================
+
+CARA PAKAI FILE INI
+-------------------
+- File utama pendamping: CATATAN-OPENCODE.txt (ringkasan status terakhir).
+- File ini adalah versi paling lengkap: arsitektur, peta file, data Firebase,
+  semua fitur & status verifikasinya, cara restore/build/release, daftar domain,
+  dan playbook troubleshooting.
+- Di sesi OpenCode baru, pengguna cukup berkata:
+  "Baca CATATAN-OPENCODE-LENGKAP.txt di root proyek ini dulu, lalu lanjutkan proyeknya."
+- JANGAN menampilkan nilai secret di chat (password keystore, API key Firebase).
+  Nilainya ada di file: keystore.properties, local.properties, app/google-services.json.
+
+================================================================
+1. SNAPSHOT STATUS TERAKHIR
+================================================================
+- Nama: M-Music / M Music. Package Android: com.mmusic.
+- Versi source: versionName 7.4.5, versionCode 7405.
+- Android: minSdk 24, targetSdk 35, compileSdk 37.
+- Build terakhir terverifikasi: assembleDebug SUKSES, assembleRelease SUKSES.
+- APK release final (semua fitur terbaru):
+    app\build\outputs\apk\release\app-release.apk
+    ukuran 154.593.769 byte
+    SHA-256 79FB5C59808C4124B44BE77A52B2B13FB0027706EE9D29BAD2CFD77877B1DE37
+  Salinan persis di D:\file penting\APK\M-Music-7.4.5.apk.
+- HP pengguna (serial ADB "emulator-5554", model SM-S9280, itu HP FISIK yang
+  dinamai begitu) terakhir dicek sudah memakai APK release final di atas
+  (hash base.apk yang terpasang sama dengan release final).
+- Backup D sudah sinkron TERAKHIR untuk source + APK (verifikasi missing=0).
+  Bila setelah membaca catatan ini ada perubahan kode baru, backup D WAJIB
+  disinkronkan ulang sebelum instal ulang OS.
+- Live version.json terakhir yang dicek masih 7.4.3 (7403) — SELALU cek ulang:
+    curl https://m-outh.web.app/version.json
+
+================================================================
+2. RESTORE DI WINDOWS BARU (AGAR BISA DI-BUILD ULANG)
+================================================================
+2.1 Salin proyek
+  - Dari D:\file penting\M-Music-FULL ke C:\Users\<user>\Documents\M-Music
+  - Folder FULL = proyek lengkap: source + node_modules + app/build + cache proyek.
+  - D:\file penting\M-Music = salinan source bersih tanpa node_modules/build.
+  - JDK, Android SDK, dan cache user ~/.gradle SENGAJA tidak dibackup
+    (permintaan pemilik: download ulang saja).
+
+2.2 JDK 17
+  Opsi cepat (winget):
+    winget install --id EclipseAdoptium.Temurin.17.JDK -e --source winget --accept-package-agreements --accept-source-agreements
+  Set environment variable User:
+    JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot
+  (sesuaikan dengan folder hasil install)
+
+2.3 Android SDK (command-line tools, TANPA Android Studio)
+  - Download commandlinetools-win-*.zip dari dl.google.com/android/repository,
+    extract ke %LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest
+  - Set environment variable User:
+      ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk
+      ANDROID_SDK_ROOT=%LOCALAPPDATA%\Android\Sdk
+  - Accept semua license:
+      sdkmanager.bat --licenses   (jawab y berulang)
+  - Install paket yang dipakai proyek:
+      sdkmanager.bat "platform-tools" "platforms;android-35"
+                     "platforms;android-37.0" "build-tools;35.0.0" "build-tools;37.0.0"
+  - local.properties di proyek sudah berisi sdk.dir + kunci Firebase.
+    Bila path SDK berbeda, ubah sdk.dir saja. JANGAN tampilkan isinya di chat.
+
+2.4 Build
+  Dari folder proyek (cmd lebih aman daripada PowerShell untuk npx):
+    gradlew.bat assembleDebug
+    gradlew.bat assembleRelease
+  Build pertama mengunduh distribusi Gradle + dependency (internet wajib).
+  PowerShell di mesin lama memblokir npx.ps1 -> pakai npx.cmd.
+
+2.5 File build yang dulu hilang dan sudah dibuat ulang (JANGAN dihapus):
+  settings.gradle.kts, build.gradle.kts, gradle.properties,
+  gradlew, gradlew.bat, app/build.gradle.kts, app/proguard-rules.pro
+  - compileSdk 37 wajib karena dependency terbaru menuntut API 37;
+    android.suppressUnsupportedCompileSdk=37 ada di gradle.properties.
+  - Plugin google-services hanya aktif bila app/google-services.json ada.
+  - Bibliotek protobuf-javalite dikunci ke 3.25.5 di app/build.gradle.kts
+    (versi 4.x bentrok duplicate-class dengan Firebase protolite).
+  - Kotlin: pakai compilerOptions DSL (jvmTarget JVM_17), bukan kotlinOptions lama.
+
+================================================================
+3. PETA FOLDER PROYEK
+================================================================
+- app/                  Aplikasi Android (modul utama, satu-satunya :app)
+  - src/main/java/com/mmusic/MainActivity.kt      Activity, deep link, PiP, init Firebase manual bila BuildConfig terisi
+  - src/main/java/com/mmusic/MMusicApp.kt         Application, Coil ImageLoader
+  - data/             Repository & model (lihat bagian 5)
+  - playback/         PlaybackService, AudioEffects (EQ), MMusicWidget
+  - glass/            Sistem liquid-glass untuk backdrop/shape/highlight (salinan library kyant0 yang diadaptasi)
+  - ui/               Semua layar Compose + AppViewModel raksasa (pusat logika app)
+  - res/              drawable, layout widget, mipmap, values, xml (file_paths, widget info)
+  - google-services.json  Konfigurasi Firebase (sudah dipasang, project m-outh)
+- gradle/libs.versions.toml  Katalog versi & dependency (sumber kebenaran versi)
+- hosting/            Isi hosting Firebase: index.html (landing share), version.json (updater), logo/favicon/og, app-release.zip lama
+- download-dist/      Situs unduhan + WEB APP (app/index.html) + docs + functions Pages
+  - app/index.html    M-Music Web (SPA): home, search, playlist, library, akun, player, lirik
+  - functions/[[path]].js  Pages Function penyaji SPA + OG tag per lagu
+  - functions/api/yt/search.js, browse.js  Proxy InnerTube same-origin
+  - functions/api/lyrics/better.js, simp.js Proxy lirik same-origin
+- dashboard-dist/     Dashboard admin web (statistik, login admin@admin.com di UI-nya)
+- pages-dist/         Halaman share/landing alternatif Cloudflare Pages (+ functions)
+- mmusic-pages/       Halaman share alternatif (+ _routes.json, functions)
+- worker/             Cloudflare Worker "mmusic-share" (wrangler.toml, index.js)
+- server/             Server audio lokal Node untuk web app: GET /stream?videoId=
+                      (server.js, port 8787 / env PORT; memakai yt-dlp.exe + youtubei.js;
+                       folder ini eksperimen/probe: cdp*.mjs, probe*.mjs, test-*.mjs)
+- media-server/       Media server chat self-hosted (server.js port 8787 via config,
+                      upload wajib Firebase ID token, mediaRoot default D:\mmusic-media,
+                      config.example.json, start.ps1 menjalankan cloudflared quick tunnel,
+                      test: node test-media-server.js)
+- pending-liquid-glass/ Catatan/artefak eksperimen liquid glass (README menyebut versi lama)
+- node_modules/       Dependency Node di root (untuk tooling web/server, ikut di backup FULL)
+- .firebaserc         Project default CLI: m-outh
+- firebase.json       Konfigurasi firestore.rules + hosting(public: hosting/)
+- firestore.rules     Rules Firestore (versi source of truth, harus di-Publish)
+- keystore.properties Password & alias keystore rilis (RAHASIA, backup ada di D)
+- mmusic-release.jks  Keystore rilis BARU (lihat bagian signing)
+
+================================================================
+4. KONFIGURASI BUILD ANDROID PERSISNYA
+================================================================
+Dari gradle/libs.versions.toml + app/build.gradle.kts:
+- AGP 8.13.2, Kotlin 2.5.0, Gradle wrapper 8.14.3 (gradle-wrapper.properties)
+- composeBom 2026.03.01, material3 mengikuti BOM, activity-compose 1.9.3
+- coreKtx 1.15.0 (resolusi bisa naik mengikuti BOM/dependency), lifecycle 2.8.7
+  (runtime teresolusi 2.9.x), media3 1.5.1, okhttp 4.12.0
+- coil 3.0.4 (compose + network-okhttp), ktor-client-okhttp 3.6.2
+- kotlinx.serialization 1.13.0, coroutines 1.11.0 (+ play-services)
+- innertubex-android v0.14.0 (JitPack, com.github.MetrolistGroup.innertubex)
+- NewPipeExtractor v0.27.1 (JitPack)
+- firebaseBom 34.1.0 (auth + firestore), credentials 1.5.0, googleid 1.1.1
+- desugar_jdk_libs 2.1.5 (core library desugaring AKTIF)
+- Dependency langsung di luar katalog:
+    com.google.mlkit:segmentation-selfie:16.0.0-beta6   (PosterScreen)
+    io.github.kyant0:backdrop:1.0.6, io.github.kyant0:shapes:1.2.0 (glass)
+    com.infobip:google-webrtc:1.0.45036                 (voice call)
+  CATATAN: org.webrtc:google-webrtc TIDAK tersedia di Maven Central/Google;
+  koordinat yang benar com.infobip:google-webrtc. Di versi ini
+  JavaAudioDeviceModule ada di package org.webrtc.audio.
+- Java/Kotlin target 17. Compose compiler plugin Kotlin 2.5.
+- Repositories: google(), mavenCentral(), jitpack.io (settings.gradle.kts).
+- BuildConfig fields: FIREBASE_API_KEY, FIREBASE_APP_ID, FIREBASE_PROJECT_ID,
+  GOOGLE_SERVER_CLIENT_ID dibaca dari local.properties (kosong bila tidak diisi).
+  Juga VERSION_NAME/VERSION_CODE/APPLICATION_ID bawaan AGP.
+
+================================================================
+5. PETA KODE ANDROID (FILE KUNCI)
+================================================================
+Inti:
+- MainActivity.kt          Deep link masuk (pendingPlaylistLink/pendingSongLink),
+                           PiP, setShowWhenLocked untuk lirik lock screen.
+- MMusicApp.kt             Coil singleton (cache, crossfade hanya non-lowRAM).
+- ui/AppRoot.kt            Navigasi tab (0 Beranda, 1 Chat, 2 Cari, 3 Library, 4 Akun),
+                           mini player + nav capsule mengambang, info kontak chat,
+                           membuka playlist dari deep link ke segment Playlist.
+- ui/AppViewModel.kt       UDARA UTAMA: settings, akun, library lokal (MediaStore),
+                           online playing/queue/mixing, lirik, download,
+                           playlist impor/user/publik, chat, voice call,
+                           sleep timer, statistik, EQ state, updater APK.
+                           Hati-hati: file sangat besar, selalu cari fungsi dulu
+                           dengan rg sebelum mengedit.
+- ui/AppSettings.kt        Model UserProfile, ImportedPlaylist, UserPlaylist,
+                           PublicPlaylist (termasuk collaborators), SettingsStore.
+- playback/PlaybackService.kt  MediaSessionService + ExoPlayer, cache listener,
+                           notifikasi media (icon M), header stream via StreamHeaders.
+- playback/AudioEffects.kt EQ sungguhan (Equalizer/BassBoost/Virtualizer per preset).
+- playback/MMusicWidget.kt  AppWidgetProvider terhubung MediaController.
+
+Data:
+- data/OnlineSong.kt       Model lagu online + songShareUrl(videoId,title).
+- data/Song.kt, MediaStoreRepository.kt   Lagu lokal perangkat.
+- data/YouTubeMusicRepository.kt  InnerTubeX: search, browse, playlistSongs,
+                           resolusi stream (SABR/cipher), videoDetails.
+- data/NewPipeVideoResolver.kt    Fallback resolver stream via NewPipeExtractor.
+- data/PlaylistImporter.kt Impor playlist Spotify/YouTube/Apple dari link.
+- data/RadioRepository.kt + RadioStation.kt  Stasiun radio internet.
+- data/lyrics/*            Parser & repository lirik (LRCLib dll, sumber bisa diatur).
+- data/chat/ChatRepository.kt  Kontak, pesan, typing, reaksi, edit, forward,
+                           voiceCalls signaling (selengkapnya bagian 7).
+- data/chat/CloudinaryUploader.kt  Upload media chat fallback (preset cloudmedia).
+- data/chat/MediaServerUploader.kt Upload media chat utama (media server sendiri,
+                           URL dibaca dari Firestore appConfig/mediaServer, cache 10 mnt).
+- data/chat/VoiceCallManager.kt WebRTC peer connection + routing audio.
+
+UI per layar:
+- HomeScreen.kt     Beranda (Andalanmu, Mix, Trending, Cover, playlist komunitas,
+                    playlist YouTube impor) + segment Playlist yang menempelkan
+                    PlaylistScreen di bawah header yang sama.
+- SearchScreen.kt   Pencarian online + "Kenali lagu" via SpeechRecognizer.
+- PlaylistScreen.kt Daftar/rak playlist, pencarian playlist publik, PlaylistDetail
+                    (header kolase + tombol share di bar atas), preview overlay lama
+                    di Home sudah TIDAK dipakai untuk buka playlist dari Beranda.
+- LibraryScreen.kt  Tab Pustaka: Lagu lokal, Artis, Download (manajer unduhan),
+                    Impor, Playlist Anda (+ detail & kolaborator).
+- SongsScreen.kt    Daftar lagu lokal.
+- NowPlayingScreen.kt Player besar: cover/lirik, antrean Selanjutnya,
+                    timer tidur, menu lagu, share poster/lirik.
+- MiniPlayer.kt     Mini player mengambang (disembunyikan di tab Chat).
+- RadioScreen.kt    Radio berdasarkan kategori AppCategories.
+- LoginScreen.kt    Login email/password + Google Credential Manager.
+- AccountScreen.kt  Profil, Tampilan, Umum, Pemutaran (kualitas audio, EQ di sini,
+                    cache), Lirik, Tentang (versi + tombol update), Statistik dengar
+                    ada di dalam Pemutaran.
+- InboxScreen.kt    Pengumuman broadcast (admin saja yang bisa kirim/hapus).
+- ChatScreen.kt     Daftar kontak, room chat, bubble media/teks/link,
+                    header kontak (tanpa tombol video), profil kontak,
+                    wallpaper chat, kunci/blokir/favorit/daftar per kontak.
+- VoiceCallOverlay.kt  Layar panggilan suara (baru).
+- components/*      SongMenuSheet (menu lagu: bagikan, kirim ke chat, tambah ke
+                    playlist bersama, antrean, unduh, poster), ShareToChatSheet
+                    (pemilih kontak), LiquidGlassBar, GlassSheet, Common, HdArtwork,
+                    CoverTheme, PlayerProgressBar, PressSquish.
+- lyrics/*, poster/*, theme/*  Panel lirik, dialog poster, tema & tipografi.
+- glass/*           Backdrop/effects/shapes liquid glass (adaptasi kyant0).
+
+================================================================
+6. MANIFEST: PERMISSION, DEEP LINK, KOMPONEN
+================================================================
+Permission:
+- INTERNET, ACCESS_NETWORK_STATE, WAKE_LOCK
+- FOREGROUND_SERVICE + FOREGROUND_SERVICE_MEDIA_PLAYBACK, POST_NOTIFICATIONS
+- REQUEST_INSTALL_PACKAGES (updater in-app membuka installer APK unduhan)
+- RECORD_AUDIO (kenali lagu, voice note, voice call - runtime)
+- MODIFY_AUDIO_SETTINGS (EQ & routing panggilan)
+- CAMERA (disiapkan untuk panggilan; voice call saat ini audio saja)
+- READ_MEDIA_AUDIO; READ_EXTERNAL_STORAGE maksSdk 32
+Intent/deep link yang ditangani MainActivity:
+- mmusic://playlist/{ownerUid}/{playlistId}
+- mmusic://laguid/{slug}/play/{videoId}
+- https://m-outh.web.app/p/... , https://m-outh.firebaseapp.com/p/...
+- https://mmusic-share.akunhanyauntukuser.workers.dev/p/...
+- https://mmusic-app.pages.dev/p/...   <- link share playlist yang dipakai sekarang
+- https://musicm.pages.dev/laguid/{slug}/play/{videoId}
+Komponen khusus:
+- PlaybackService: MediaSessionService, exported, foreground mediaPlayback.
+- Widget receiver MMusicWidget (APPWIDGET_UPDATE + action widget sendiri).
+- FileProvider com.mmusic.fileprovider untuk membuka APK update.
+
+================================================================
+7. FIREBASE: AUTH & STRUKTUR DATA
+================================================================
+Project: m-outh. Auth:
+- Bila google-services.json ada / BuildConfig FIREBASE_* terisi:
+  Firebase Auth email/password + Google Sign-In (Credential Manager,
+  butuh GOOGLE_SERVER_CLIENT_ID dari OAuth client type 3 / resource default_web_client_id).
+- Bila Firebase TIDAK terkonfigurasi: fallback AKUN LOKAL perangkat
+  (SharedPreferences mmusic_accounts, password SHA-256) — login tetap jalan
+  tapi chat/sync cloud TIDAK aktif karena tidak ada uid Firebase.
+- Akun lokal yang sudah terdaftar di HP TIDAK otomatis menjadi akun Firebase.
+
+Collection & field penting (sesuai kode + firestore.rules):
+- users/{uid}
+    mmusic/account        snapshot cloud: profileJson, imported/userPlaylistsJson, downloadsJson, recentJson, dll
+    mmusic/profilePhoto   {data: base64 JPEG}  (dibaca client lain sbg avatar kontak)
+    mmusic/profileBanner  banner profil
+    contacts/{contactUid} {uid, username, displayName, photoBase64, addedAt, customName}  <- customName = nama panggilan pemilik
+- userDirectory/{uid}     {uid, username, usernameLower, displayName, phoneHash (SHA-256 nomor kanonik), photoBase64, lastSeen, ...}
+                          Read: user login. Write: hanya pemilik.
+- usernames/{username}    {uid} klaim unik username (create oleh pemilik uid itu)
+- chats/{chatId}          chatId = dua uid terurut digabung "_"
+    {members:[uid,uid], lastMessage, lastSenderUid, lastTimestamp, updatedAt,
+     unread:{uid:0/n}, typing:{uid:timestampMs}}
+  chats/{chatId}/messages/{messageId}
+    {senderUid, text, timestamp, readBy:[uid], kind(text/image/video/audio),
+     clientId, media(base64 offline), mediaUrl, mime, duration(ms),
+     replyTo:{id,senderUid,senderName,text},
+     reactions:{uid:emoji}, edited:bool, editedAt}
+  chats/{chatId}/voiceCalls/{callId}
+    {callerUid, calleeUid, status(ringing/calling/active/ended/declined),
+     createdAt, endedAt, offerSdp, offerType, answerSdp, answerType}
+  chats/{chatId}/voiceCalls/{callId}/candidates/{id}
+    {fromUid, sdpMid, sdpMLineIndex, candidate, createdAt}
+- publicPlaylists/{ownerUid}_{playlistId}
+    {playlistId, ownerUid, name, nameLowercase, ownerName, songsJson,
+     songCount, collaborators:[uid], collaborative:bool, updatedAt}
+    Pemilik sinkron dari UserPlaylist publik. Kolaborator boleh update lagu
+    asal owner & collaborators tidak berubah (dicek di rules).
+- inbox/{id}              {sender:"M-Music", text, imageBase64, timestamp}
+                          Read semua; create/delete hanya admin revan@admin.mmusic.
+- appStatsEvents/{id}     Event analitik. read admin saja (sesuai dashboard-dist).
+                          PERHATIAN kapitalisasi: appStatsEvents (S besar).
+- appConfig/mediaServer   {baseUrl, updatedAt, online, mode, version}
+                          Read publik/signin; tulis hanya server (service account).
+
+Rules (ringkasan enforcement):
+- users hanya pemilik, kecuali profilePhoto boleh dibaca user login.
+- userDirectory read khusus login; usernames sesuai klaim uid.
+- chats: hanya members (dibaca dari field members); messages create wajib
+  senderUid == auth.uid; update pesan hanya readBy/reactions (member) atau
+  text/edited/editedAt (pengirim saja); hapus pesan hanya pengirim.
+- voiceCalls: read/update hanya caller/callee; create oleh caller;
+  candidates read/create oleh participant & fromUid == auth.uid.
+- PENTING: rules di repo TIDAK otomatis live — harus Publish/deploy.
+
+================================================================
+8. FITUR: STATUS & CARA KERJA (RINGKASAN)
+================================================================
+Sudah jalan di build (terverifikasi compile; beberapa perlu tes device):
+- Musik lokal (MediaStore) + online (YouTube Music via InnerTubeX/NewPipe),
+  antrean, acak/ulang, mixing otomatis 18 detik terakhir, PiP video,
+  lirik sinkron + share lirik, poster lagu/playlist, radio internet,
+  kenali lagu (speech-to-text), unduh lagu (DownloadManager sistem).
+- Sleep timer, statistik dengar, EQ preset+bass+virtualizer, widget player.
+- Chat: kontak (username/nomor), teks, balasan (quote), foto/video/voice note,
+  typing indicator, reaksi emoji, edit pesan, forward pesan,
+  kunci/blokir/favorit/daftar chat, wallpaper per chat, bersihkan chat lokal,
+  enkripsi notice (klaim UI), profil kontak, namai kontak.
+- Voice call 1:1 (audio WebRTC) dengan signaling Firestore. BELUM dites
+  dua HP penuh. Tanpa TURN.
+- Share lagu/playlist ke chat + kartu link; tap kartu playlist langsung ke
+  halaman detail playlist; tap kartu lagu membuka preview liquid glass lalu Putar.
+- Playlist: impor dari link, playlist sendiri (publik/privat), playlist publik
+  komunitas (search), kolaboratif (undang @username), playlist bersama dari chat.
+- Akun: login lokal vs Firebase/Google, profil & banner bisa crop,
+  sinkron cloud (profileJson), inbox broadcast, dashboard admin terpisah di web.
+
+Sengaja TIDAK ada / sudah dihapus:
+- Tombol video call di header chat DIHAPUS (dulu hanya toast "segera hadir").
+  Sekarang header kontak memanjang tanpa tombol video. Voice call (audio)
+  yang ada — jangan kembalikan video call dummy.
+- Tombol "Cek Update Aplikasi" di WEB sudah dihapus (halaman Tentang web).
+  Di ANDROID tombol update tetap ada (Akun -> Tentang).
+
+Belum ada / batasan:
+- Video call, group call, screen sharing.
+- TURN relay untuk voice call (hanya STUN Google).
+- Notifikasi push panggilan masuk saat app tertutup total
+  (alert panggilan saat ini dari listener selama app/chat berjalan).
+- Android Auto / MediaBrowser browse dari mobil.
+- Komentar playlist/lagu, dkk. (belum dibuat).
+
+================================================================
+9. WEB & SERVER: PETA SINGKAT
+================================================================
+- musicm.pages.dev (Cloudflare Pages dari download-dist):
+  * /            landing download (index.html root download-dist)
+  * /app, /laguid/{slug}/play/{videoId}, /home, /search, /playlist, /playlist/{id},
+    /library, /akun   disajikan sebagai SPA /app/index.html oleh
+    functions/[[path]].js (URL browser dipertahankan; halaman lagu dapat
+    OG tag dinamis songMeta() dari oEmbed YouTube).
+  * /api/yt/search, /api/yt/browse     Pages Functions proxy InnerTube.
+  * /api/lyrics/better, /api/lyrics/simp  Pages Functions proxy lirik.
+  Fallback worker: mmusic-share...workers.dev dengan endpoint yang sama
+  (+ /api/yt/audio) dan handler share /p/{owner}/{id} ke m-outh.web.app.
+- Web app audio: AUDIO_BASE di index.html menunjuk tunnel trycloudflare ke
+  server/server.js lokal (GET /stream?videoId=, port 8787). Tunnel URL cepat
+  basi — bila stream mati, periksa server.js hidup & ganti AUDIO_BASE,
+  atau andalkan fallback embed YouTube.
+- Media server chat: media-server/server.js, config dari config.example.json
+  (port 8787, mediaRoot D:\mmusic-media, firebaseProjectId m-outh,
+  maxUploadMb 100, serviceAccountPath opsional). start.ps1 menjalankan
+  server + cloudflared quick tunnel dan mempublikasikan baseUrl ke
+  Firestore appConfig/mediaServer. Tes: cd media-server && node test-media-server.js
+- Dashboard: dashboard-dist/index.html (login admin@admin.com di UI;
+  rules appStatsEvents read khusus email admin itu).
+
+================================================================
+10. SIGNING, VERSI, DAN ALUR RELEASE
+================================================================
+- Keystore lama (7.4.3 asli) HILANG. Release yang ada bertanda tangan keystore
+  baru (CN=M-Music, SHA-1 6A:9C:E7:2B:86:CB:37:4D:DC:DE:3E:3C:AA:17:8A:A8).
+  Pengguna lama harus uninstall sekali lalu install ulang.
+- Alur rilis yang benar berikutnya:
+  1) Naikkan versionCode/versionName di app/build.gradle.kts.
+  2) gradlew.bat assembleRelease ; verifikasi:
+       build-tools\...\apksigner.bat verify --print-certs app-release.apk
+  3) Upload APK final ke host DIRECT LINK (Catbox/hosting sendiri).
+  4) Isi hosting/version.json: versionCode, versionName, apkUrl (direct link
+     APK final itu), notes singkat bahasa Indonesia.
+  5) Deploy: firebase deploy --only hosting ; bila rules berubah sekalian:
+       firebase deploy --only firestore:rules
+  6) Tes dari app terpasang: Akun -> Tentang -> Cek Update Aplikasi.
+- Link saat catatan dibuat:
+  * Catbox lama di version.json: build SEBELUMNYA (tanpa fitur sesi terakhir!) —
+    WAJIB ganti dengan upload APK final terbaru sebelum deploy version.json.
+  * Gofile lama https://gofile.io/d/Z2VbIPMd juga berisi build lama; gratis
+    tidak memberi direct link dan sering rate-limit. Jangan jadikan apkUrl.
+  * APK final otoritatif ada di D:\file penting\APK\M-Music-7.4.5.apk.
+
+================================================================
+11. BACKUP DI D: ISI & CARA VERIFIKASI
+================================================================
+Struktur D:\file penting:
+- M-Music-FULL\   Proyek lengkap (source + node_modules + build). UNTUK RESTORE.
+- M-Music\        Source bersih tanpa node_modules/build/kache (ringan).
+- APK\            M-Music-7.4.5.apk & M-Music-7.4.5-release.apk (identik, final),
+                  M-Music-debug.apk (debug terbaru).
+- CATATAN-OPENCODE.txt, CATATAN-OPENCODE-LENGKAP.txt, CARA-RESTORE.txt
+- download\       (folder yang sudah ada sebelumnya, jangan dihapus tanpa tanya)
+Sengaja TIDAK dibackup (permintaan pemilik, download ulang saja):
+- JDK 17, Android SDK, cache user ~/.gradle.
+Verifikasi cepat kapan saja (PowerShell):
+  - Bandingkan jumlah file & hash file kritis (mmusic-release.jks,
+    keystore.properties, app/google-services.json, app/build.gradle.kts,
+    firestore.rules, hosting/version.json) antara C dan D harus sama.
+  - Hash APK release di C dan D harus sama (SHA-256 di bagian 1).
+
+================================================================
+12. PLAYBOOK TROUBLESHOOTING
+================================================================
+- "Akses chat ditolak. Pastikan aturan Firestore sudah dipasang."
+  = PERMISSION_DENIED. Penyebab umum: rules belum Publish, login akun lokal
+  (bukan Firebase), atau rules live lama yang melarang update pesan
+  (readBy) & pesan media (text kosong). Perbaiki firestore.rules di repo
+  lalu Publish. Pesan media WAJIB boleh text kosong.
+- Tombol update app bilang "Sudah versi terbaru" padahal ada rilis baru:
+  live https://m-outh.web.app/version.json masih lama / versionCode di JSON
+  <= yang terpasang. Cek dengan curl, deploy hosting setelah apkUrl benar.
+- Install update gagal "aplikasi sudah ada / bentrok tanda tangan":
+  tanda tangan APK baru != yang terpasang (keystore lama hilang).
+  Solusi: uninstall dulu (sekali) atau pakai keystore asli bila ditemukan.
+- Web: durasi 0:00 / --:--, bar tidak bergerak, ikon tetap play:
+  stream duration Infinity + track tanpa durMs. Source sudah diperbaiki
+  (effectiveDur + ambil durasi dari /api/yt/search untuk deep link);
+  bila live masih lama, deploy ulang download-dist ke Pages.
+- Web: tombol X malah ke lagu sebelumnya: riwayat bertumpuk dari pushState.
+  Source sudah diperbaiki (replaceState + songEntryPath). Deploy ulang untuk live.
+- Gofile "Slow down a moment": rate limit per IP Gofile; tunggu/ganti jaringan.
+  Untuk updater jangan pakai halaman Gofile, pakai direct link host lain.
+- Firebase CLI login error ke auth.firebase.tools/attest:
+  masalah jaringan mesin; coba VPN/hotspot lain, atau firebase login:ci
+  di mesin lain lalu pakai token. PowerShell: pakai npx.cmd (bukan npx.ps1).
+- adb tidak mendeteksi HP: aktifkan USB debugging, terima dialog otorisasi,
+  kabel/driver, cek "adb devices -l". Serial "emulator-5554" di proyek ini
+  adalah HP fisik pengguna.
+- Gradle gagal resolve dependency: cek nama modul & versi (khususnya
+  com.infobip:google-webrtc), pastikan repository google/mavenCentral/jitpack
+  aktif di settings.gradle.kts, dan jaringan bisa ke dl.google.com &
+  repo.maven.apache.org.
+- Duplicate class protobuf: pastikan force protobuf-javalite 3.25.5 tetap
+  ada di app/build.gradle.kts (jangan dihapus).
+
+================================================================
+13. PROMPT SIAP SALIN UNTUK OPENCODE BARU
+================================================================
+Baca dan patuhi CATATAN-OPENCODE-LENGKAP.txt di root proyek ini dulu.
+Proyeknya M-Music (com.mmusic, v7.4.5/7405). Jangan ubah fitur/UI tanpa
+diminta. Jangan tampilkan secret. Langkah pertamamu: verifikasi environment
+(JDK 17, Android SDK, local.properties), build assembleDebug, lalu laporkan
+statusnya. Untuk urusan rilis, ingat: keystore ada di mmusic-release.jks +
+keystore.properties; version.json live harus dicek sebelum menyentuh updater;
+firestore.rules di repo harus di-Publish agar live sama.
+
+================================================================
+14. GLOSARI SINGKAT
+================================================================
+- Deep link lagu : /laguid/{slug}/play/{videoId} (buka app & putar lagu)
+- Deep link playlist: /p/{ownerUid}/{playlistId} atau mmusic://playlist/...
+- chatId         : dua uid Firebase terurut digabung garis bawah
+- publicDocId    : "{ownerUid}_{playlistId}" untuk dokumen publicPlaylists
+- stun/TURN      : jalur koneksi WebRTC (sekarang hanya STUN; TURN = relay)
+- SABR           : mekanisme stream YouTube via InnerTubeX di repository

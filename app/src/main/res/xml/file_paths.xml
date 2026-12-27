@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Downloaded update APKs live in cache/update and are handed to the
+         system package installer through this provider. -->
+    <cache-path name="updates" path="update/" />
+</paths>

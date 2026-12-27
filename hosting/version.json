@@ -1,0 +1,6 @@
+{
+  "versionCode": 7407,
+  "versionName": "7.4.7",
+  "apkUrl": "https://files.catbox.moe/wwip1c.apk",
+  "notes": "Profil artis kini menjajar ke bawah seperti detail playlist, dengan shelf Single & EP, Termasuk di, dan Penggemar mungkin juga suka yang bisa digeser ke samping. Nama artis gabungan menampilkan lagu dari semua artis dalam kredit. Antrean dari profil artis berurutan dan minimal 25 lagu. Loading lagu lebih cepat lewat prefetch 5 lagu ke depan. Lirik cadangan dari YouTube Music bila sumber lain kosong. Tombol playlist Anda tidak lagi melar dan menyisakan ruang kosong."
+}

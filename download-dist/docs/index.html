@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Dokumentasi M-Music — panduan lengkap cara pakai, kategori fitur, dan troubleshooting.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M-Music">
+<meta property="og:title" content="Docs M-Music — Panduan Lengkap">
+<meta property="og:description" content="Semua cara pakai M-Music dalam satu tempat: instal, login, playlist, lirik, download, pengaturan, dan troubleshooting.">
+<meta property="og:image" content="https://musicm.pages.dev/og-image.png">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<title>Docs M-Music — Panduan Lengkap</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #000000; color: #eceaff;
+         margin: 0; line-height: 1.65; }
+  a { color: #eceaff; }
+  .layout { display: flex; align-items: flex-start; width: 100%; }
+
+  /* ---------- sidebar ---------- */
+  .sidebar { width: 284px; flex-shrink: 0; position: sticky; top: 0; height: 100vh;
+             overflow-y: auto; padding: 20px 18px 40px; border-right: 1px solid #1b1a26;
+             background: #07070c; }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #2a2938; border-radius: 6px; }
+  .brandrow { display: flex; align-items: center; gap: 10px; text-decoration: none; margin-bottom: 18px; }
+  .brandrow img { width: 30px; height: 30px; }
+  .brandrow .bt { font-weight: 800; font-size: 16px; }
+  .brandrow .bs { display: block; font-size: 11px; color: #8f8aa3; font-weight: 600; letter-spacing: 1.4px; }
+  .backlink { display: inline-block; font-size: 13px; color: #b6b1c6; text-decoration: none; margin-bottom: 12px; }
+  .backlink:hover { color: #ffffff; }
+  .dlbtn { display: block; text-align: center; background: #ffffff; color: #000000; font-weight: 800;
+           font-size: 15px; text-decoration: none; padding: 12px 16px; border-radius: 50px; margin-bottom: 18px; }
+  .dlbtn:hover { background: #e6e2f5; }
+  .filterwrap { position: relative; margin-bottom: 18px; }
+  .filterwrap input { width: 100%; padding: 10px 36px 10px 14px; border-radius: 10px;
+                      border: 1px solid #2a2938; background: #101018; color: #eceaff; font-size: 14px; }
+  .filterwrap input::placeholder { color: #6f6a82; }
+  .filterwrap input:focus { outline: 1px solid #55506e; }
+  .filterwrap .kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+                     font-size: 11px; color: #8f8aa3; border: 1px solid #2a2938; border-radius: 5px; padding: 1px 6px; }
+  .grouptitle { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #6f6a82;
+                text-transform: uppercase; margin: 22px 0 8px; }
+  .sidenav a { display: block; padding: 6px 10px; border-radius: 8px; color: #b6b1c6;
+               text-decoration: none; font-size: 14.5px; }
+  .sidenav a:hover { color: #ffffff; background: #14131d; }
+  .sidenav a.active { color: #000000; background: #ffffff; font-weight: 700; }
+  .sidenav a.hiddenb { display: none; }
+
+  /* ---------- content ---------- */
+  main { flex: 1; min-width: 0; padding: 36px 48px 80px; max-width: 860px; }
+  .doc { display: none; animation: docin .35s ease both; }
+  .doc.show { display: block; }
+  @keyframes docin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .crumbs { font-size: 13px; color: #8f8aa3; margin: 0 0 10px; }
+  .doc h1 { font-size: 34px; margin: 0 0 8px; line-height: 1.2; }
+  .doc h2 { font-size: 21px; margin: 32px 0 10px; }
+  .doc h3 { font-size: 16.5px; margin: 24px 0 6px; }
+  .doc p, .doc li { color: #c9c4da; font-size: 15.5px; }
+  .doc p { margin: 0 0 14px; }
+  .doc ol, .doc ul { margin: 0 0 16px; padding-left: 22px; }
+  .doc li { margin-bottom: 7px; }
+  .doc strong { color: #eceaff; }
+  .doc code, .doc .mono { font-family: ui-monospace, monospace; font-size: .92em; background: #14131d;
+                          border: 1px solid #232231; border-radius: 6px; padding: 1px 6px; }
+  .copybtn { display: inline-flex; align-items: center; gap: 6px; background: none; border: none;
+             color: #8f8aa3; font-size: 13.5px; cursor: pointer; padding: 4px 0; margin-bottom: 14px; }
+  .copybtn:hover { color: #ffffff; }
+  .callout { border-radius: 12px; padding: 14px 16px; margin: 18px 0; font-size: 14.5px; }
+  .callout p { margin: 0; color: #d8d3ea; font-size: 14.5px; }
+  .tip { background: #0d1520; border: 1px solid #1d3350; border-left: 4px solid #4da3ff; }
+  .warn { background: #1a140d; border: 1px solid #4a381e; border-left: 4px solid #ffb04d; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 14.5px; }
+  th { text-align: left; color: #eceaff; padding: 10px 12px; border-bottom: 1px solid #2a2938; }
+  td { color: #b6b1c6; padding: 10px 12px; border-bottom: 1px solid #1c1b28; vertical-align: top; }
+  td a { text-decoration: underline; text-underline-offset: 3px; }
+  .cardgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+  .card { background: #0d0d14; border: 1px solid #1e1d29; border-radius: 16px; padding: 16px; text-decoration: none; }
+  .card:hover { border-color: #3d3a52; }
+  .card strong { display: block; margin-bottom: 4px; }
+  .card span { color: #a49fb8; font-size: 13.5px; }
+  @media (max-width: 640px) { .cardgrid { grid-template-columns: 1fr; } }
+  .dlcta { display: flex; align-items: center; gap: 16px; background: #0d0d14; border: 1px solid #1e1d29;
+           border-radius: 20px; padding: 20px 22px; margin-top: 44px; }
+  .dlcta img { width: 52px; height: 52px; flex-shrink: 0; }
+  .dlcta .t { flex: 1; min-width: 0; }
+  .dlcta .t strong { display: block; font-size: 17px; }
+  .dlcta .t span { color: #a49fb8; font-size: 14px; }
+  .dlcta a.dlbtn2 { background: #ffffff; color: #000; font-weight: 800; text-decoration: none;
+                    padding: 12px 22px; border-radius: 50px; font-size: 15px; white-space: nowrap; flex-shrink: 0; }
+  .dlcta a.dlbtn2:hover { background: #e6e2f5; }
+  @media (max-width: 560px) { .dlcta { flex-direction: column; text-align: center; } }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px;
+           border-top: 1px solid #1c1b28; padding-top: 20px; }
+  .pager a { text-decoration: none; font-size: 14px; color: #b6b1c6; }
+  .pager a span { display: block; font-size: 11px; letter-spacing: 1.6px; color: #6f6a82; text-transform: uppercase; margin-bottom: 3px; }
+  .pager a:hover { color: #fff; }
+  .pager a.next { text-align: right; margin-left: auto; }
+  .foot { margin-top: 40px; color: #6f6a82; font-size: 13px; }
+
+  @media (max-width: 900px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: sticky; top: 0; z-index: 20; padding: 14px 16px 12px; }
+    .brandrow { margin-bottom: 10px; }
+    .backlink { margin-bottom: 10px; }
+    .dlbtn { margin-bottom: 12px; }
+    .filterwrap { margin-bottom: 10px; }
+    .sidenav { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 6px; scrollbar-width: none; }
+    .sidenav::-webkit-scrollbar { display: none; }
+    .grouptitle { display: none; }
+    .sidenav a { white-space: nowrap; flex-shrink: 0; border: 1px solid #232231; }
+    main { padding: 26px 20px 70px; width: 100%; }
+    .doc h1 { font-size: 27px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <a class="brandrow" href="/">
+      <img src="/logo.png" alt="Logo M-Music">
+      <span><span class="bt">M-Music</span><span class="bs">DOCUMENTATION</span></span>
+    </a>
+    <a class="backlink" href="/">← Kembali ke halaman download</a>
+    <a class="dlbtn" href="/#Download">⬇ Download APK</a>
+    <div class="filterwrap">
+      <input id="filter" type="text" placeholder="Filter / cari panduan…" autocomplete="off">
+      <span class="kbd">/</span>
+    </div>
+    <nav class="sidenav" id="sidenav">
+      <div class="grouptitle">Mulai</div>
+      <a href="#/ringkasan" data-route="ringkasan">Ringkasan</a>
+      <a href="#/instalasi" data-route="instalasi">Instal Aplikasi</a>
+      <a href="#/login-akun" data-route="login-akun">Login &amp; Akun</a>
+      <a href="#/pembaruan" data-route="pembaruan">Pembaruan Aplikasi</a>
+
+      <div class="grouptitle">Musik &amp; Pemutaran</div>
+      <a href="#/putar-lokal" data-route="putar-lokal">Memutar Musik Lokal</a>
+      <a href="#/streaming-online" data-route="streaming-online">Streaming Online</a>
+      <a href="#/radio" data-route="radio">Radio Online</a>
+      <a href="#/antrean-miniplayer" data-route="antrean-miniplayer">Antrean, Acak &amp; Miniplayer</a>
+
+      <div class="grouptitle">Library &amp; Playlist</div>
+      <a href="#/library" data-route="library">Tab Library</a>
+      <a href="#/playlist-anda" data-route="playlist-anda">Playlist Anda</a>
+      <a href="#/impor-playlist" data-route="impor-playlist">Impor Playlist</a>
+      <a href="#/playlist-publik" data-route="playlist-publik">Playlist Publik &amp; Berbagi</a>
+
+      <div class="grouptitle">Lirik</div>
+      <a href="#/sumber-lirik" data-route="sumber-lirik">Sumber Lirik</a>
+      <a href="#/karaoke" data-route="karaoke">Karaoke &amp; Animasi Lirik</a>
+      <a href="#/pengaturan-lirik" data-route="pengaturan-lirik">Pengaturan Lirik</a>
+
+      <div class="grouptitle">Download &amp; Offline</div>
+      <a href="#/download-lagu" data-route="download-lagu">Download Lagu</a>
+      <a href="#/cache-offline" data-route="cache-offline">Cache &amp; Putar Offline</a>
+
+      <div class="grouptitle">Pengaturan</div>
+      <a href="#/tampilan-tema" data-route="tampilan-tema">Tampilan &amp; Tema</a>
+      <a href="#/wilayah" data-route="wilayah">Wilayah (16 Negara)</a>
+      <a href="#/audio" data-route="audio">Audio &amp; Pemutaran</a>
+      <a href="#/izin-notifikasi" data-route="izin-notifikasi">Izin &amp; Notifikasi</a>
+      <a href="#/penyimpanan" data-route="penyimpanan">Penyimpanan &amp; Cache</a>
+
+      <div class="grouptitle">Akun &amp; Sinkronisasi</div>
+      <a href="#/sinkron-akun" data-route="sinkron-akun">Sinkronisasi Antar-Perangkat</a>
+      <a href="#/foto-profil" data-route="foto-profil">Foto Profil Tersinkron</a>
+      <a href="#/data-per-akun" data-route="data-per-akun">Data Per Akun</a>
+      <a href="#/lupa-sandi" data-route="lupa-sandi">Lupa Kata Sandi</a>
+
+      <div class="grouptitle">Troubleshooting</div>
+      <a href="#/troubleshoot-umum" data-route="troubleshoot-umum">Gejala Umum &amp; Perbaikan</a>
+      <a href="#/lagu-tidak-muncul" data-route="lagu-tidak-muncul">Lagu Tidak Muncul</a>
+      <a href="#/login-gagal" data-route="login-gagal">Login Google / Email Gagal</a>
+      <a href="#/download-gagal" data-route="download-gagal">Download Lambat / Gagal</a>
+      <a href="#/lirik-bermasalah" data-route="lirik-bermasalah">Lirik Tidak Sinkron / Glitch</a>
+      <a href="#/mic-kenali" data-route="mic-kenali">Kenali Lagu via Mic</a>
+      <a href="#/lag-entry-level" data-route="lag-entry-level">Lag di HP Entry-Level</a>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- ================= MULAI ================= -->
+    <article class="doc" data-route="ringkasan" data-group="Mulai">
+      <p class="crumbs">Documentation / Mulai / Ringkasan</p>
+      <h1>Ringkasan M-Music</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>M-Music adalah aplikasi pemutar musik untuk Android yang dibuat untuk satu hal: mendengarkan musik sesenang mungkin. Musik yang tersimpan di HP kamu, jutaan lagu online, ribuan stasiun radio, dan lirik tersinkron dengan animasi karaoke — semuanya ada di satu aplikasi, tanpa iklan, tanpa ribet.</p>
+      <p>Aplikasi ini membaca seluruh lagu audio di penyimpanan HP kamu lewat MediaStore, sekaligus membuka katalog streaming lewat YouTube Music. Dari satu tempat kamu bisa: memutar lagu lokal saat offline di pesawat atau di daerah tanpa sinyal; streaming lagu favorit tanpa harus menyimpannya; mendengarkan radio dari negara mana pun; membaca lirik yang bergerak mengikuti lagu lengkap dengan sapuan karaoke per kata; membuat playlist sendiri lalu membagikannya sebagai link publik; mengimpor playlist dari Spotify, YouTube, atau Apple Music; dan mengunduh lagu untuk didengarkan berulang kali tanpa kuota.</p>
+      <p>Semua data pribadimu — riwayat putar, playlist, daftar download, foto profil, dan riwayat pencarian — tersimpan <strong>per akun</strong> dan tersinkron antar-perangkat saat kamu login dengan email atau Google. Ganti HP, login dengan akun yang sama, dan koleksimu ikut muncul di sana.</p>
+      <h2>Isi aplikasi</h2>
+      <div class="cardgrid">
+        <a class="card" href="#/putar-lokal"><strong>Musik lokal &amp; online</strong><span>Lagu di HP dan lagu streaming bisa diputar, dicari, dan diantrekan berdampingan dalam satu daftar putar yang sama.</span></a>
+        <a class="card" href="#/radio"><strong>Radio online</strong><span>Ribuan stasiun dari seluruh dunia, dikelompokkan per kategori dan bisa dicari berdasarkan nama/kota.</span></a>
+        <a class="card" href="#/karaoke"><strong>Lirik karaoke</strong><span>Sapuan per kata gaya Apple Music: teks yang lewat naik 1dp dengan glow yang menyusul ujung wipe-nya.</span></a>
+        <a class="card" href="#/impor-playlist"><strong>Impor playlist</strong><span>Dari Spotify, YouTube, dan Apple Music — setiap lagu dicocokkan ke versi studio terbaiknya berdasarkan judul, artis, dan durasi.</span></a>
+        <a class="card" href="#/playlist-publik"><strong>Playlist publik</strong><span>Jadikan playlist-mu publik, cari playlist pengguna lain, dan bagikan link-nya ke mana saja.</span></a>
+        <a class="card" href="#/download-lagu"><strong>Download &amp; offline</strong><span>Simpan lagu ke perangkat, pantau progres unduhannya, dan putar kapan pun tanpa internet.</span></a>
+        <a class="card" href="#/mic-kenali"><strong>Kenali lagu via mic</strong><span>Nyanyikan liriknya di dekat HP, kata-kata yang terdengar dikenali lalu lagunya dicarikan untukmu.</span></a>
+        <a class="card" href="#/sinkron-akun"><strong>Sinkronisasi akun</strong><span>Riwayat, playlist, download, dan foto profil ikut pindah perangkat saat login akun yang sama.</span></a>
+      </div>
+      <h2>Tab di navigasi bawah</h2>
+      <p>Ada lima tab utama, semuanya berpindah dengan animasi geser yang halus:</p>
+      <ul>
+        <li><strong>Beranda</strong> — lagu yang terakhir diputar, enam kotak lagu cepat, dan rak kategori suasana hati dari wilayah pilihanmu.</li>
+        <li><strong>Playlist</strong> — playlist-mu dan pencarian playlist publik pengguna lain.</li>
+        <li><strong>Library</strong> — rumah koleksimu: Terakhir di putar, Playlist Anda, Dari perangkat anda, Dari impor, Artist, dan Download.</li>
+        <li><strong>Cari</strong> — pencarian lagu online, riwayat pencarian, dan tombol mic Kenali Lagu.</li>
+        <li><strong>Akun</strong> — foto profil di atas, lalu kategori Profil, Tampilan, Umum, Pemutaran, Lyrics, dan Tentang.</li>
+      </ul>
+      <h2>Mulai dalam tiga langkah</h2>
+      <ol>
+        <li><strong>Install</strong> aplikasinya dari <a href="/#Download">halaman download</a> (lihat <a href="#/instalasi">Instal Aplikasi</a>).</li>
+        <li><strong>Login</strong> pakai email atau Google supaya datamu tersinkron (lihat <a href="#/login-akun">Login &amp; Akun</a>).</li>
+        <li><strong>Putar sesuatu</strong> — dari Library untuk lagu di HP, atau dari Beranda/Cari untuk lagu online.</li>
+      </ol>
+      <div class="callout tip"><p><strong>Tips pertama:</strong> setelah login pertama, berikan izin Musik &amp; audio supaya lagu di HP kamu terbaca, dan izin Notifikasi supaya kontrol media muncul di layar kunci.</p></div>
+    </article>
+
+    <article class="doc" data-route="instalasi" data-group="Mulai">
+      <p class="crumbs">Documentation / Mulai / Instal Aplikasi</p>
+      <h1>Instal Aplikasi</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>M-Music didistribusikan sebagai file APK resmi berukuran sekitar 29 MB. Menginstalnya hanya butuh beberapa ketukan, dan kamu tidak perlu membuat akun penginstal atau mendaftar apa pun selain login di dalam aplikasinya nanti.</p>
+      <h2>Langkah-langkah instalasi pertama</h2>
+      <ol>
+        <li>Buka <a href="/">halaman utama</a> situs ini, lalu scroll ke bagian <strong>Download</strong> di tengah halaman.</li>
+        <li>Tap tombol <strong>Download APK</strong>. File <span class="mono">M-Music.apk</span> akan terunduh ke folder Download di HP kamu.</li>
+        <li>Buka file yang terunduh dari notifikasi unduhan atau pengelola file.</li>
+        <li>Kalau muncul peringatan pemasangan dari sumber tidak dikenal, izinkan pemasangan dari browser/sumber ini (toggle “Izinkan dari sumber ini”). Ini normal untuk APK di luar Play Store.</li>
+        <li>Tap <strong>Install</strong>. Tunggu sampai bilah progres selesai — biasanya hanya beberapa detik.</li>
+        <li>Tap <strong>Buka</strong> untuk menjalankan M-Music, lalu login (lihat <a href="#/login-akun">Login &amp; Akun</a>).</li>
+      </ol>
+      <h2>Memperbarui aplikasi</h2>
+      <p>Cara termudah: di dalam aplikasi buka <strong>Akun → Tentang → Cek Update Aplikasi</strong>, lalu tap <strong>Download &amp; Pasang</strong>. APK terbaru terunduh langsung di dalam aplikasi dengan progres persen, dan di 100% pemasangan sistem langsung terbuka. Kamu tidak perlu membuka website, mengunduh file secara manual, atau mengingat folder unduhan.</p>
+      <p>Cara manual juga aman: unduh APK terbaru dari halaman download, lalu install di atas aplikasi yang lama. Android akan memperbaruinya sebagai update — <strong>login, playlist, riwayat, daftar download, dan foto profil tetap utuh</strong>. Jangan uninstall dulu, karena data lokal akunmu tersimpan di aplikasi.</p>
+      <div class="callout warn"><p><strong>Keamanan:</strong> unduh APK hanya dari halaman download resmi ini. HP kamu mungkin menampilkan pemindaian Google Play Protect (“Memindai…”) saat pemasangan — itu normal untuk APK sideload, dan pemindaian akan selesai dengan sendirinya sebelum tombol Install aktif penuh.</p></div>
+      <h2>Setelah terinstall</h2>
+      <ul>
+        <li>Login pertama kali akan meminta izin Musik &amp; audio dan Notifikasi — berikan keduanya supaya lagu lokal terbaca dan kontrol media muncul di layar kunci.</li>
+        <li>Beranda langsung terisi kategori berdasarkan <a href="#/wilayah">wilayah</a> pilihanmu.</li>
+        <li>Ada masalah saat instal? Lihat <a href="#/troubleshoot-umum">Gejala Umum &amp; Perbaikan</a>.</li>
+      </ul>
+    </article>
+
+    <article class="doc" data-route="login-akun" data-group="Mulai">
+      <p class="crumbs">Documentation / Mulai / Login &amp; Akun</p>
+      <h1>Login &amp; Akun</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Saat aplikasi pertama kali dibuka, yang tampil adalah layar <strong>Selamat Datang!</strong>. Layar ini adalah pintu masuknya aplikasi: sampai kamu login, halaman lain tidak dibuka. Ini disengaja — semua data pribadi (riwayat, playlist, download, profil) terikat ke satu akun, jadi aplikasi perlu tahu kamu siapa sebelum memuat koleksimu.</p>
+      <h2>Tiga cara masuk</h2>
+      <h3>1. Email + kata sandi yang sudah terdaftar</h3>
+      <ol>
+        <li>Pastikan mode yang aktif adalah <strong>Masuk</strong> (bukan Daftar).</li>
+        <li>Isi email dan kata sandi akunmu.</li>
+        <li>Tap <strong>login</strong>. Berhasil masuk akan langsung membuka Beranda dengan data akunmu.</li>
+      </ol>
+      <h3>2. Google</h3>
+      <ol>
+        <li>Tap tombol <strong>LOGIN DENGAN GOOGLE</strong>.</li>
+        <li>Pilih akun Google di pemilih akun yang muncul.</li>
+        <li>Selesai — kamu langsung masuk tanpa kata sandi. Cara ini tercepat bila HP kamu sudah punya akun Google.</li>
+      </ol>
+      <h3>3. Daftar akun baru</h3>
+      <ol>
+        <li>Tap <strong>Daftar</strong> pada teks “Belum punya akun? Daftar”.</li>
+        <li>Isi email yang masih bisa dipakai dan kata sandi yang kuat (minimal 6 karakter — campur huruf dan angka lebih aman).</li>
+        <li>Tap Daftar. Akun langsung dibuat dan kamu otomatis masuk.</li>
+      </ol>
+      <h2>Apa yang tersimpan per akun</h2>
+      <p>Setiap akun punya ruang datanya sendiri yang terpisah ketat. Berganti akun tidak akan mencampur apa pun:</p>
+      <table>
+        <tr><th>Data</th><th>Tersimpan per akun</th></tr>
+        <tr><td>Terakhir diputar &amp; riwayat pencarian</td><td>Ya — daftar di Library dan Beranda mengikuti akun yang login</td></tr>
+        <tr><td>Playlist buatanmu (“Playlist Anda”)</td><td>Ya, termasuk status publik/privatnya</td></tr>
+        <tr><td>Playlist hasil impor (“Dari impor”)</td><td>Ya</td></tr>
+        <tr><td>Daftar download offline</td><td>Ya (file fisiknya ada di folder unduhan HP)</td></tr>
+        <tr><td>Profil: nama, username, foto profil, banner</td><td>Ya — lihat <a href="#/foto-profil">Foto Profil Tersinkron</a></td></tr>
+      </table>
+      <div class="callout tip"><p><strong>Penting:</strong> email yang sudah terdaftar tidak bisa didaftarkan ulang. Kalau muncul “Email ini sudah terdaftar”, pindah ke mode Masuk dengan email yang sama, atau langsung tap tombol Google. Kata sandi lupa? Pakai <a href="#/lupa-sandi">Lupa kata sandi</a>.</p></div>
+      <p>Login masih bermasalah? Pesan errornya sekarang spesifik per penyebab — lihat <a href="#/login-gagal">Login Google / Email Gagal</a>.</p>
+    </article>
+
+    <article class="doc" data-route="pembaruan" data-group="Mulai">
+      <p class="crumbs">Documentation / Mulai / Pembaruan Aplikasi</p>
+      <h1>Pembaruan Aplikasi</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>M-Music memperbarui dirinya sendiri dari dalam aplikasi. Tidak perlu membuka website, tidak perlu mencari file APK di folder unduhan, dan tidak perlu menghapus aplikasi lama.</p>
+      <h2>Cara memperbarui (disarankan)</h2>
+      <ol>
+        <li>Buka tab <strong>Akun</strong>.</li>
+        <li>Masuk ke kategori <strong>Tentang</strong>, lalu scroll ke bagian <strong>Pembaruan</strong>.</li>
+        <li>Tap <strong>Cek Update Aplikasi</strong>. Aplikasi membandingkan versi terpasang dengan versi terbaru di server resmi.</li>
+        <li>Kalau ada versi baru, statusnya menampilkan “Update tersedia: vX.Y.Z” dan tombol <strong>Download &amp; Pasang</strong> muncul.</li>
+        <li>Tap tombol itu. APK terunduh langsung di dalam aplikasi — progresnya tampil dalam persen plus bilah progres, jadi kamu tahu unduhan masih berjalan.</li>
+        <li>Di 100%, pemasangan sistem langsung terbuka. Android mungkin menampilkan pemindaian Play Protect sebentar; tunggu sampai tombol <strong>Install</strong> bisa di-tap, lalu tap.</li>
+      </ol>
+      <h2>Yang terjadi pada datamu</h2>
+      <p>Memperbarui adalah install di atas aplikasi yang sama: login tidak hilang, playlist, riwayat, daftar download, pengaturan, dan foto profil semuanya tetap persis seperti sebelumnya. Ukuran aplikasi tetap sama (versi baru menggantikan yang lama).</p>
+      <h2>Kalau tombol tidak menemukan update</h2>
+      <ul>
+        <li>Pastikan HP terhubung internet — pemeriksaan update butuh akses ke server versi resmi.</li>
+        <li>Cache jaringan kadang menahan <span class="mono">version.json</span> lama beberapa saat. Tutup aplikasi sepenuhnya, tunggu sebentar, lalu Cek Update lagi.</li>
+        <li>Link kecil “Atau download lewat browser” di bawah tombol adalah jalan cadangan: ia membuka halaman download resmi di browser.</li>
+      </ul>
+      <div class="callout tip"><p><strong>Tips:</strong> halaman Tentang juga menampilkan versi terpasang, nama paket, platform, dan lisensi — berguna saat melapor masalah ke pengembang.</p></div>
+    </article>
+
+    <!-- ================= MUSIK ================= -->
+    <article class="doc" data-route="putar-lokal" data-group="Musik & Pemutaran">
+      <p class="crumbs">Documentation / Musik &amp; Pemutaran / Memutar Musik Lokal</p>
+      <h1>Memutar Musik Lokal</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>M-Music membaca seluruh lagu audio yang tersimpan di HP kamu — folder Musik, Download, dan penyimpanan perangkat lainnya — lewat indeks media Android (MediaStore). Selama izin Musik &amp; audio diberikan, semua lagu itu langsung siap diputar, termasuk saat tidak ada internet sama sekali.</p>
+      <h2>Cara memutar lagu lokal</h2>
+      <ol>
+        <li>Buka tab <strong>Library</strong>, lalu filter <strong>Dari perangkat anda</strong>.</li>
+        <li>Tap lagu mana pun untuk langsung memutarnya. Antreannya berisi seluruh daftar perangkat berurutan, mulai dari lagu yang kamu tap.</li>
+        <li>Untuk memutar satu artis sekaligus, buka filter <strong>Artist</strong>, tap artisnya, lalu tap lagu atau putar semua lagunya.</li>
+        <li>Tekan lama sebuah lagu untuk membuka menu: Tambahkan ke playlist, Putar berikutnya, Bagikan, dan lainnya.</li>
+      </ol>
+      <h2>Cover dan metadata</h2>
+      <p>Judul, artis, album, dan cover diambil dari metadata file lagu itu sendiri. Kalau file tidak punya cover tertanam, M-Music menampilkan logo M sebagai penanda di kotak cover — lagunya tetap bisa diputar seperti biasa. Lagu tanpa tag artis yang rapi muncul dengan nama berkasnya.</p>
+      <h2>Urutan putar</h2>
+      <p>Antrean lagu lokal bersifat <strong>berurutan</strong> (sesuai urutan daftar), bukan acak — supaya urutan album dan playlist buatanmu tidak berubah-ubah. Tombol acak pada pemutar tetap bisa dipakai kapan pun kamu mau urutan acak.</p>
+      <div class="callout warn"><p><strong>Lagu tidak muncul?</strong> Penyebab tersering adalah izin Musik &amp; audio belum diberikan, atau file barunya belum masuk indeks media Android. Langkah lengkapnya ada di <a href="#/lagu-tidak-muncul">Lagu Tidak Muncul</a>.</p></div>
+    </article>
+
+    <article class="doc" data-route="streaming-online" data-group="Musik & Pemutaran">
+      <p class="crumbs">Documentation / Musik &amp; Pemutaran / Streaming Online</p>
+      <h1>Streaming Online</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Selain lagu di HP, kamu bisa memutar jutaan lagu secara streaming dari katalog YouTube Music — tanpa harus mengunduhnya dulu, langsung dari Beranda dan Pencarian.</p>
+      <h2>Cara menjelajah dan memutar</h2>
+      <ol>
+        <li><strong>Beranda</strong> berisi rak kategori berdasarkan suasana hati (Sedih &amp; Galau, Ceria, Semangat, Akustik, Nostalgia, dan lainnya) yang dikurasi dari katalog wilayah pilihanmu, plus baris “Putar Lagu Kembali” dari riwayat putarmu dan enam kotak lagu cepat.</li>
+        <li><strong>Cari</strong> untuk mencari judul atau artis tertentu. Tap hasilnya untuk langsung memutar; antrean hasil pencarian dilanjutkan secara acak.</li>
+        <li>Saat kotak pencarian disentuh dalam keadaan kosong, riwayat pencarianmu tampil untuk dipilih ulang dengan cepat.</li>
+      </ol>
+      <h2>Kualitas dan kecepatan</h2>
+      <p>Kualitas stream audio mengikuti pengaturan di <strong>Akun → Pemutaran</strong> (termasuk opsi Dolby Atmos side dan lossless bila stream menyediakannya). Lagu yang sudah pernah diputar dimuat ulang dari cache dengan jauh lebih cepat, URL stream yang di-resolve di-cache ±2 jam, dan lagu berikutnya di antrean sudah di-prefetch — berpindah lagu terasa instan. Ukuran cache audio bisa diatur agar tidak menelan ruang HP (lihat <a href="#/cache-offline">Cache &amp; Putar Offline</a>).</p>
+      <h2>Streaming vs download</h2>
+      <p>Streaming butuh internet terus-menerus. Kalau lagunya sering kamu putar di tempat tanpa sinyal atau mendekati batas kuota, unduh lagunya lewat menu ⋮ → Download — file tersimpan di perangkat dan muncul di <a href="#/library">Library → Download</a>.</p>
+    </article>
+
+    <article class="doc" data-route="radio" data-group="Musik & Pemutaran">
+      <p class="crumbs">Documentation / Musik &amp; Pemutaran / Radio Online</p>
+      <h1>Radio Online</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>M-Music juga bisa memutar ribuan stasiun radio internet dari seluruh dunia — dari radio lokal kotamu sampai stasiun luar negeri — langsung dari dalam aplikasi, tanpa aplikasi radio terpisah.</p>
+      <h2>Cara mendengarkan radio</h2>
+      <ol>
+        <li>Buka bagian <strong>Radio</strong> di aplikasi.</li>
+        <li>Gulir daftar stasiun, atau ketik kata kunci di kolom pencarian radio: nama stasiun, kota, negara, atau genre (misalnya “jazz”, “dangdut”, “tokyo”).</li>
+        <li>Tap stasiunnya. Pemutaran dimulai sebagai stream langsung — tidak ada file yang disimpan.</li>
+      </ol>
+      <h2>Hal yang perlu diketahui</h2>
+      <ul>
+        <li>Radio adalah streaming langsung: butuh internet terus-menerus dan akan berhenti saat koneksi putus. Load ulang halamannya untuk menyambung lagi.</li>
+        <li>Logo stasiun (favicon) ditampilkan bila stasiun menyediakannya; stasiun tanpa logo tetap bisa diputar normal.</li>
+        <li>Kualitas suara mengikuti bitrate stasiunnya sendiri (umumnya 64–320 kbps), bukan pengaturan kualitas musik di aplikasi.</li>
+      </ul>
+      <div class="callout tip"><p><strong>Tips:</strong> pastikan izin Notifikasi aktif supaya kontrol radio tetap bisa diakses dari layar kunci dan panel notifikasi saat aplikasi ditinggalkan.</p></div>
+    </article>
+
+    <article class="doc" data-route="antrean-miniplayer" data-group="Musik & Pemutaran">
+      <p class="crumbs">Documentation / Musik &amp; Pemutaran / Antrean, Acak &amp; Miniplayer</p>
+      <h1>Antrean, Acak &amp; Miniplayer</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <h2>Miniplayer dan pemutar penuh</h2>
+      <p>Saat lagu diputar, miniplayer melayang di bagian bawah layar di atas navigasi. Gerakannya:</p>
+      <ul>
+        <li><strong>Geser ke atas</strong> pada miniplayer → terbuka menjadi pemutar penuh. Panelnya mengikuti posisi jempolmu secara langsung (bukan lompat pindah halaman), lalu menetap mulus saat dilepas.</li>
+        <li><strong>Geser ke bawah</strong> pada miniplayer → lagu yang sedang diputar ditutup dan pemutaran berhenti.</li>
+        <li>Di pemutar penuh, <strong>geser ke bawah</strong> untuk menutup kembali ke miniplayer tanpa menghentikan musik.</li>
+        <li>Tap miniplayer (tanpa menggeser) juga membukanya menjadi pemutar penuh.</li>
+      </ul>
+      <h2>Aturan urutan antrean</h2>
+      <table>
+        <tr><th>Sumber putar</th><th>Lagu berikutnya</th></tr>
+        <tr><td>Library / Playlist buatanmu</td><td>Berurutan sesuai urutan daftar — tidak dikocok otomatis</td></tr>
+        <tr><td>Hasil pencarian (tab Cari)</td><td>Acak dari daftar hasil pencarian</td></tr>
+        <tr><td>Beranda (rak &amp; kotak cepat)</td><td>Diacak dari rak kategori yang sama</td></tr>
+        <tr><td>Radio</td><td>Stream langsung satu stasiun</td></tr>
+      </table>
+      <p>Tombol acak (shuffle) dan ulang (repeat) pada pemutar penuh tetap bisa kamu nyalakan manual kapan pun. Fitur <strong>Pencampuran otomatis</strong> di Akun → Pemutaran melanjutkan ke lagu yang mirip secara online setelah antrean habis.</p>
+      <h2>Menu lagu (⋮)</h2>
+      <p>Hampir di semua daftar lagu ada dua cara membuka menu yang sama:</p>
+      <ul>
+        <li><strong>Tekan lama</strong> lagu di Beranda, Pencarian, Playlist, atau Library.</li>
+        <li>Tap ikon <strong>⋮</strong> di samping judul/artis pada pemutar penuh.</li>
+      </ul>
+      <p>Isinya: <strong>Bagikan, Download, Tambahkan ke playlist, Putar berikutnya, Simpan ke perangkat</strong> — meluncur naik dari bawah layar.</p>
+    </article>
+
+    <!-- ================= LIBRARY ================= -->
+    <article class="doc" data-route="library" data-group="Library & Playlist">
+      <p class="crumbs">Documentation / Library &amp; Playlist / Tab Library</p>
+      <h1>Tab Library</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Library adalah rumah semua koleksimu dalam satu tab. Enam filternya (berurutan dari kiri) masing-masing menjawab pertanyaan yang berbeda:</p>
+      <ol>
+        <li><strong>Terakhir di putar</strong> — lagu-lagu yang terakhir kamu dengarkan, terurut terbaru. Ini daftar yang sama dengan “Putar Lagu Kembali” di Beranda, versi lengkapnya. Tersimpan per akun dan tersinkron — lihat <a href="#/sinkron-akun">Sinkronisasi</a>.</li>
+        <li><strong>Playlist Anda</strong> — playlist yang kamu buat sendiri, lengkap dengan cover kolase 2×2 dan status publik/privatnya. Lihat <a href="#/playlist-anda">Playlist Anda</a>.</li>
+        <li><strong>Dari perangkat anda</strong> — semua file audio di HP ini, dikelompokkan seperti di pengelola file: judul, artis, album, dan album art tertanamnya.</li>
+        <li><strong>Dari impor</strong> — playlist hasil impor dari Spotify/YouTube/Apple Music yang terikat ke akunmu. Lihat <a href="#/impor-playlist">Impor Playlist</a>.</li>
+        <li><strong>Artist</strong> — daftar artis dari lagumu di perangkat. Tap satu artis untuk melihat semua lagunya dan memutarnya berurutan.</li>
+        <li><strong>Download</strong> — lagu yang sudah kamu unduh untuk offline. Menampilkan cover, progres unduhan berjalan dalam persen, dan tap itemnya memutar file tersebut secara offline.</li>
+      </ol>
+      <div class="callout tip"><p><strong>Tips:</strong> semua data di Library bersifat per akun. Ganti akun di halaman Profil, dan keenam filter ini langsung berganti isi mengikuti akun baru — tidak ada yang tertukar.</p></div>
+    </article>
+
+    <article class="doc" data-route="playlist-anda" data-group="Library & Playlist">
+      <p class="crumbs">Documentation / Library &amp; Playlist / Playlist Anda</p>
+      <h1>Playlist Anda</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <h2>Membuat playlist baru</h2>
+      <ol>
+        <li>Buka <strong>Library → Playlist Anda</strong>.</li>
+        <li>Tap buat playlist baru, lalu beri nama yang mudah dikenali.</li>
+        <li>Tambahkan lagu dengan cara apa pun: tekan lama lagu di Beranda/Cari/Library mana pun → <strong>Tambahkan ke playlist</strong> → pilih playlist tujuan. Di pemutar penuh, menu ⋮ juga punya pilihan yang sama.</li>
+      </ol>
+      <h2>Cover dan header playlist</h2>
+      <p>Cover playlistmu otomatis menjadi kolase 2×2 dari cover empat lagu pertamanya — tampil di kartu daftar maupun di header halaman detailnya. Header detail menampilkan kolase besar, judul playlist, nama pembuatnya, dan tombol <strong>Putar</strong> besar berwarna putih. Memutar dari header ini memainkan seluruh isi playlist secara berurutan.</p>
+      <h2>Publik atau privat</h2>
+      <p>Setiap playlist buatanmu bisa diatur <strong>publik</strong> atau tetap <strong>privat</strong> langsung dari halaman detailnya:</p>
+      <ul>
+        <li><strong>Privat</strong> (default): hanya kamu yang bisa melihatnya.</li>
+        <li><strong>Publik</strong>: muncul di pencarian “Playlist Pengguna M-Music” untuk pengguna lain, dan bisa dibagikan lewat link. <a href="#/playlist-publik">Cara membagikan →</a></li>
+      </ul>
+      <div class="callout warn"><p><strong>Catatan:</strong> playlist Anda tersinkron per akun. Kalau kamu mengubah statusnya menjadi publik di satu perangkat, status itu ikut terbawa ke perangkat lain yang login akun yang sama.</p></div>
+    </article>
+
+    <article class="doc" data-route="impor-playlist" data-group="Library & Playlist">
+      <p class="crumbs">Documentation / Library &amp; Playlist / Impor Playlist</p>
+      <h1>Impor Playlist (Spotify, YouTube, Apple Music)</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Salah satu fitur terkuat M-Music: tempel link playlist dari layanan lain, dan setiap lagunya dicocokkan ke versi studio terbaiknya di katalog YouTube Music — siap diputar, diunduh, dan disimpan di Library kamu.</p>
+      <h2>Cara mengimpor</h2>
+      <ol>
+        <li>Salin link playlist dari Spotify, YouTube, atau Apple Music (menu Bagikan pada playlist di layanan asalnya).</li>
+        <li>Buka halaman <strong>Impor playlist</strong> di M-Music (dari Library).</li>
+        <li>Tempel link-nya, lalu tap <strong>Impor playlist</strong>.</li>
+        <li>Aplikasi membaca daftar lagunya, lalu mencocokkan satu per satu sambil menampilkan progres (“Mencocokkan lagu… %”).</li>
+        <li>Selesai: playlist tersimpan di <strong>Library → Dari impor</strong> dengan jumlah lagu yang berhasil dicocokkan (dan yang dilewati bila ada).</li>
+      </ol>
+      <h2>Bagaimana pencocokan bekerja</h2>
+      <p>Untuk setiap lagu, kandidat di katalog online dinilai berdasarkan <strong>judul, artis, dan durasi</strong>. Versi live, cover, karaoke, dan instrumental diberi penalti supaya tidak salah pilih — yang dicari adalah rekaman studio resminya. Karena proses penilaian ini, impor playlist besar bisa memakan waktu beberapa saat; biarkan halaman impor terbuka sampai selesai.</p>
+      <h2>Syarat link</h2>
+      <ul>
+        <li>Link playlist harus <strong>publik</strong> di layanan asalnya. Playlist privat/kolaboratif tertutup tidak bisa dibaca siapa pun selain pemiliknya — jadikan publik dulu di sana.</li>
+        <li>Link yang tidak valid atau playlist yang sudah dihapus akan dilaporkan sebagai gagal, bukan membuat playlist kosong.</li>
+        <li>Hasil impor terikat ke akun yang sedang login dan ikut tersinkron (lihat <a href="#/sinkron-akun">Sinkronisasi</a>).</li>
+      </ul>
+    </article>
+
+    <article class="doc" data-route="playlist-publik" data-group="Library & Playlist">
+      <p class="crumbs">Documentation / Library &amp; Playlist / Playlist Publik &amp; Berbagi</p>
+      <h1>Playlist Publik &amp; Berbagi</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Playlist buatanmu bisa menjadi playlist publik: bisa ditemukan pengguna M-Music lain lewat pencarian, dan bisa dibagikan sebagai link yang langsung membuka playlist-nya di aplikasi penerima.</p>
+      <h2>Membagikan playlist-mu</h2>
+      <ol>
+        <li>Buka playlist-mu di <strong>Library → Playlist Anda</strong>.</li>
+        <li>Jadikan playlist itu <strong>publik</strong> dari halaman detailnya (toggle publik/privat).</li>
+        <li>Tap <strong>Bagikan</strong>. Link aplikasi yang disalin berisi jalur deep-link playlist tersebut.</li>
+        <li>Kirim link-nya ke mana saja (chat, media sosial). Penerima yang sudah punya M-Music langsung masuk ke halaman playlist-nya; yang belum punya diarahkan ke halaman web playlist berisi cara memasang aplikasi.</li>
+      </ol>
+      <h2>Mencari playlist orang lain</h2>
+      <p>Di tab <strong>Playlist</strong> ada kolom pencarian “Playlist Pengguna M-Music”. Ketik kata kunci judul/pemilik, dan playlist publik yang cocok muncul sebagai kartu dengan kolase cover-nya. Tap untuk membuka detailnya dan memutarnya.</p>
+      <h2>Preview link di chat</h2>
+      <p>Saat link dibagikan, preview di WhatsApp/Telegram menampilkan judul playlist, nama pemiliknya, dan logo M-Music sebagai gambar preview — sengaja hanya logo, bukan cover lagu, supaya konsisten dan ringan. Halaman web playlist-nya sendiri juga menampilkan logo M-Music di bagian atas, judul playlist, dan tombol “Buka di M-Music”.</p>
+      <div class="callout tip"><p><strong>Privasi:</strong> mengubah playlist kembali menjadi privat langsung mencabutnya dari pencarian publik dan membuat link lama tidak lagi membuka isinya.</p></div>
+    </article>
+
+    <!-- ================= LIRIK ================= -->
+    <article class="doc" data-route="sumber-lirik" data-group="Lirik">
+      <p class="crumbs">Documentation / Lirik / Sumber Lirik</p>
+      <h1>Sumber Lirik</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Lirik tersinkron di M-Music diambil dari beberapa penyedia lirik dan dipilih yang paling cocok dengan lagu yang sedang diputar — termasuk mencocokkan durasi dan versi lagunya agar tidak salah lirik.</p>
+      <table>
+        <tr><th>Sumber</th><th>Keterangan</th></tr>
+        <tr><td>BetterLyrics</td><td>Lirik tersinkron dengan timing per kata — mendukung animasi karaoke penuh</td></tr>
+        <tr><td>Unison</td><td>Lirik tersinkron, mendukung karaoke per kata</td></tr>
+        <tr><td>Limusic</td><td>Lirik tersinkron untuk banyak katalog lagu</td></tr>
+        <tr><td>SimpMusic</td><td>Lirik tersinkron</td></tr>
+        <tr><td>LRCLIB</td><td>Lirik tersinkron maupun polos dari basis data komunitas</td></tr>
+      </table>
+      <h2>Memilih sumber</h2>
+      <p>Di <strong>Akun → Lyrics → Sumber lirik</strong> kamu bisa memilih satu sumber tertentu, atau <strong>Otomatis</strong> (disarankan) yang mencoba sumber-sumber di atas berurutan sampai menemukan yang cocok. Label sumber lirik tampil kecil di bagian bawah panel lirik supaya kamu tahu lirik ini berasal dari mana.</p>
+      <h2>Kalau liriknya tidak ada</h2>
+      <p>Panel menampilkan pesan “Lirik tidak ditemukan” dengan tombol <strong>Coba lagi</strong>. Itu berarti tidak ada sumber yang punya lirik tersinkron untuk versi lagu ini. Mencoba sumber lain secara manual atau memutar versi lain lagunya (misalnya versi album, bukan live) sering menyelesaikan masalahnya.</p>
+    </article>
+
+    <article class="doc" data-route="karaoke" data-group="Lirik">
+      <p class="crumbs">Documentation / Lirik / Karaoke &amp; Animasi Lirik</p>
+      <h1>Karaoke &amp; Animasi Lirik</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Panel lirik bukan daftar teks biasa — ia bergerak mengikuti musik dengan animasi yang sama halus dan terasanya seperti Apple Music. Begini cara kerjanya:</p>
+      <h2>Pergerakan baris</h2>
+      <ul>
+        <li>Baris yang sedang dinyanyikan selalu berada di titik tengah panel (sekitar 40% dari atas), dan seluruh daftar bergeser dengan spring easing setiap baris berganti — bukan lompat halaman.</li>
+        <li>Baris sebelum dan sesudahnya sedikit lebih redup/kecil, sehingga fokus selalu di baris yang sedang jalan.</li>
+        <li>Saat panel pertama dibuka, baris muncul satu per satu berurutan (fade-in stagger); saat hanya menggulir, baris langsung tampil tanpa animasi masuk berlebih.</li>
+      </ul>
+      <h2>Karaoke per kata, lift 1dp, dan glow</h2>
+      <p>Untuk sumber yang menyediakan timing per kata (BetterLyrics, Unison, Limusic, SimpMusic), warna teks menyapu kata demi kata mengikuti vokal aslinya. Detail halusnya:</p>
+      <ul>
+        <li>Bagian teks yang <strong>sudah dilewati warna</strong> berubah terang dan <strong>naik 1dp</strong> — terasa seperti kata itu terangkat sesaat setelah dinyanyikan.</li>
+        <li>Di sekitar ujung sapuan ada <strong>glow lembut</strong> yang paling kuat tepat di kata yang sedang dilewati, lalu menipis ke belakangnya (±150dp) — seperti ekor cahaya yang menyusul ujung wipe.</li>
+        <li>Saat wipe mencapai <strong>akhir kalimat</strong> (misalnya kata terakhir “disini”), glow-nya tidak hilang sekaligus: ia <strong>mati menyusul ke kanan</strong>, tepinya menyapu dari kiri ke kanan sampai habis di ujung kalimat itu (±450ms).</li>
+        <li>Baris-baris dengan timestamp sama (pasangan duet / backing vokal dua baris) menyala <strong>bersama sebagai satu grup</strong> dan panel tidak meloncat bolak-balik di antara keduanya.</li>
+        <li>Di jeda instrumental yang panjang, titik-titik “…” berdenyut di tengah panel sebagai penanda interlude.</li>
+      </ul>
+      <h2>Profil animasi</h2>
+      <p>Gerakan scroll memakai kurva percepatan spring khusus (inspirasi Metrolist/YouLyPlus): puncak gerakan mengikuti easing sinuskosinus lalu menetap dengan sedikit overshoot, durasi disesuaikan dengan jarak antarbaris (350–500ms). Sentuhan <strong>tap baris mana pun</strong> akan melompat (seek) ke waktu baris itu.</p>
+      <div class="callout tip"><p><strong>Tips:</strong> kalau kamu menggeser daftar lirik secara manual, auto-scroll berhenti sejenak dan tombol <strong>Sinkronkan</strong> muncul di bawah untuk kembali mengikuti lagu. Semua perilaku ini bisa diatur di <a href="#/pengaturan-lirik">Pengaturan Lirik</a>.</p></div>
+    </article>
+
+    <article class="doc" data-route="pengaturan-lirik" data-group="Lirik">
+      <p class="crumbs">Documentation / Lirik / Pengaturan Lirik</p>
+      <h1>Pengaturan Lirik</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Semua pengaturan lirik ada di <strong>Akun → Lyrics</strong> dan langsung terpakai ke panel lirik serta lirik layar kunci:</p>
+      <table>
+        <tr><th>Pengaturan</th><th>Efeknya</th></tr>
+        <tr><td>Sumber lirik</td><td>Pilih Otomatis atau satu penyedia tertentu (lihat <a href="#/sumber-lirik">Sumber Lirik</a>)</td></tr>
+        <tr><td>Ukuran teks</td><td>Ukuran huruf baris lirik (semakin besar semakin dominan di layar)</td></tr>
+        <tr><td>Tebal (bold)</td><td>Huruf tebal atau reguler</td></tr>
+        <tr><td>Tengah (center)</td><td>Lirik rata tengah. Mengaktifkan ini menonaktifkan karaoke per kata</td></tr>
+        <tr><td>Karaoke</td><td>Sapuan warna per kata + lift 1dp + glow mengikuti ujung wipe (hanya sumber bertiming kata)</td></tr>
+        <tr><td>Animasi &amp; gulir halus</td><td>Scroll FLIP/spring ala Apple Music, atau polos tanpa animasi, atau animasi tanpa gulir halus</td></tr>
+      </table>
+      <h2>Catatan</h2>
+      <ul>
+        <li>Pengaturan lirik bersifat global perangkat (mengikuti akun yang login di perangkat itu), bukan per lagu.</li>
+        <li>Kalau karaoke tidak muncul, penyebab tersering: sumber liriknya tidak menyediakan timing kata, mode rata tengah aktif, atau animasi dimatikan — periksa ketiganya.</li>
+        <li>Lirik yang kamu lihat di pemutar penuh dan di layar kunci memakai pengaturan yang sama.</li>
+      </ul>
+    </article>
+
+    <!-- ================= DOWNLOAD ================= -->
+    <article class="doc" data-route="download-lagu" data-group="Download & Offline">
+      <p class="crumbs">Documentation / Download &amp; Offline / Download Lagu</p>
+      <h1>Download Lagu</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Lagu online bisa disimpan menjadi file audio di perangkatmu, lalu diputar kapan pun tanpa internet — di pesawat, di daerah tanpa sinyal, atau saat kuota habis.</p>
+      <h2>Cara mengunduh</h2>
+      <ol>
+        <li>Tekan lama lagu online di Beranda/Pencarian/Playlist, atau tap ikon <strong>⋮</strong> di samping judul pada pemutar penuh.</li>
+        <li>Pilih <strong>Download</strong> (atau “Simpan ke perangkat”).</li>
+        <li>Pengunduhan berjalan di background lewat sistem download Android. Kamu bebas memakai bagian aplikasi lain — progresnya tetap berjalan.</li>
+        <li>Selesai: file tersimpan di folder <span class="mono">Music/M-Music</span> atau <span class="mono">Download/M-Music</span> (tergantung pengaturan perangkat), dan lagu muncul di <strong>Library → Download</strong> lengkap dengan cover-nya.</li>
+      </ol>
+      <h2>Melihat progres dan memutar</h2>
+      <ul>
+        <li><strong>Library → Download</strong> menampilkan daftar unduhan beserta persen progresnya secara langsung.</li>
+        <li>Tap item yang selesai untuk memutar filenya secara offline — tanpa streaming sama sekali.</li>
+        <li>Kalau file fisiknya sudah terhapus dari folder (misalnya dibersihkan manual), memutar itemnya akan mengunduh ulang otomatis.</li>
+        <li>Daftar download tersimpan per akun dan tersinkron — akun lain di perangkat yang sama tidak melihat unduhanmu.</li>
+      </ul>
+      <div class="callout tip"><p><strong>Tips kuota:</strong> aktifkan “download hanya Wi-Fi” di <a href="#/penyimpanan">Penyimpanan &amp; Cache</a> supaya unduhan tidak menguras data seluler di luar rumah.</p></div>
+    </article>
+
+    <article class="doc" data-route="cache-offline" data-group="Download & Offline">
+      <p class="crumbs">Documentation / Download &amp; Offline / Cache &amp; Putar Offline</p>
+      <h1>Cache &amp; Putar Offline</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Selain download manual, M-Music menyimpan lagu yang pernah kamu stream ke <strong>cache audio</strong> di disk. Lagu yang sama akan diputar ulang dari cache: nyaris instan, tanpa kuota, dan tanpa menunggu jaringan.</p>
+      <h2>Yang di-cache</h2>
+      <ul>
+        <li><strong>Audio stream</strong> — file audio-nya sendiri, dengan batas ukuran yang bisa diatur (55–1000 MB di Akun → Pemutaran/Penyimpanan). Saat penuh, yang paling lama tidak dipakai dibuang lebih dulu (LRU).</li>
+        <li><strong>URL stream</strong> — alamat audio hasil resolve dihafal ±2 jam, jadi memutar ulang lagu yang sama tidak perlu resolve ulang.</li>
+        <li><strong>Lagu berikutnya</strong> di antrean di-prefetch lebih dulu, menghilangkan jeda buffering antarlagu.</li>
+      </ul>
+      <h2>Membedakan cache dan download</h2>
+      <table>
+        <tr><th></th><th>Cache audio</th><th>Download manual</th></tr>
+        <tr><td>Tersimpan di</td><td>Folder privat aplikasi</td><td>Music/M-Music atau Download/M-Music</td></tr>
+        <tr><td>Cara dapat</td><td>Otomatis saat di-stream</td><td>Menu Download pada lagu</td></tr>
+        <tr><td>Daftar</td><td>Tidak tampil sebagai daftar</td><td>Library → Download</td></tr>
+        <tr><td>Tahan berapa lama</td><td>Sampai ruang cache penuh / dibersihkan</td><td>Permanen sampai dihapus</td></tr>
+      </table>
+      <p>Ruang HP terasa penuh? Bersihkan cache gambar dan kecilkan cache audio dari <a href="#/penyimpanan">Penyimpanan &amp; Cache</a> — koleksi dan daftar downloadmu tidak ikut terhapus.</p>
+    </article>
+
+    <!-- ================= PENGATURAN ================= -->
+    <article class="doc" data-route="tampilan-tema" data-group="Pengaturan">
+      <p class="crumbs">Documentation / Pengaturan / Tampilan &amp; Tema</p>
+      <h1>Tampilan &amp; Tema</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Halaman utama Akun menampilkan profilmu, dan kategori <strong>Tampilan</strong> adalah tempat mengatur rupa aplikasi:</p>
+      <ul>
+        <li><strong>Mode tema</strong> — Terang, Gelap, atau mengikuti sistem, ditambah <strong>warna tema</strong> aksen untuk elemen-elemen tertentu.</li>
+        <li><strong>Skala font aplikasi</strong> — Kompak (0.9×), Standar (persis seperti bawaan), atau Nyaman (lebih besar). Standar menjaga tampilan persis seperti desain aslinya.</li>
+        <li><strong>Mode poster</strong> — gaya tampilan kartu/cover tertentu.</li>
+        <li><strong>Navbar sembunyi otomatis</strong> — navigasi bawah menyusut menjadi lingkaran kecil saat kamu menggulir isi.</li>
+        <li><strong>Toggle miniplayer</strong> — apa saja yang tampil di miniplayer pemutar.</li>
+        <li><strong>Layar kunci</strong> — gaya tampilan kunci (Lengkap dan lainnya) beserta jam besarnya, dan apakah lirik tampil di atas kunci.</li>
+      </ul>
+      <div class="callout tip"><p><strong>Tips:</strong> logo M-Music di header Beranda dan ikon notifikasi pemutar selalu mengikuti warna tema — di tema terang logonya berubah gelap mengikuti teks, jadi tetap terbaca jelas.</p></div>
+    </article>
+
+    <article class="doc" data-route="wilayah" data-group="Pengaturan">
+      <p class="crumbs">Documentation / Pengaturan / Wilayah (16 Negara)</p>
+      <h1>Wilayah (16 Negara)</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Beranda M-Music tidak menampilkan katalog yang sama untuk semua orang. Pengaturan <strong>Wilayah</strong> (di Akun → Umum) menentukan negara asal katalog yang mendominasi Berandamu:</p>
+      <ul>
+        <li>Sekitar <strong>90% lagu dari wilayah pilihanmu</strong> — kategori suasana hati (Sedih &amp; Galau, Ceria, Semangat, Akustik, Nostalgia, Dangdut Koplo untuk Indonesia, dan khusus tiap negara), rak lagu populernya, dan enam kotak lagu cepat di atas.</li>
+        <li>Sekitar <strong>10% lagu internasional</strong> sebagai pelengkap, supaya Beranda tetap segar dan tidak monoton.</li>
+        <li>Semua rak diacak urutannya setiap Beranda dimuat — tidak pernah menampilkan urutan yang sama dua kali berturut-turut.</li>
+      </ul>
+      <h2>Pilihannya</h2>
+      <p>16 wilayah tersedia: Indonesia, Malaysia, Singapura, Thailand, Vietnam, Filipina, Jepang, Korea Selatan, Tiongkok, India, Amerika Serikat, Inggris, Australia, Brasil, Arab Saudi, dan Turki.</p>
+      <h2>Mengganti wilayah</h2>
+      <ol>
+        <li>Buka <strong>Akun → Umum → Wilayah</strong>.</li>
+        <li>Pilih negara baru.</li>
+        <li>Beranda langsung dimuat ulang dengan kategori dan lagu dari wilayah tersebut — tidak perlu relogin atau restart aplikasi.</li>
+      </ol>
+    </article>
+
+    <article class="doc" data-route="audio" data-group="Pengaturan">
+      <p class="crumbs">Documentation / Pengaturan / Audio &amp; Pemutaran</p>
+      <h1>Audio &amp; Pemutaran</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Kategori <strong>Pemutaran</strong> mengendalikan bagaimana musik dimainkan dan dilanjutkan:</p>
+      <table>
+        <tr><th>Pengaturan</th><th>Keterangan</th></tr>
+        <tr><td>Kualitas audio streaming</td><td>Tingkat kualitas stream yang diambil. Lebih tinggi = lebih jernih, lebih boros kuota.</td></tr>
+        <tr><td>Dolby Atmos side / lossless</td><td>Stream dengan pemisahan kanal samping / kualitas lossless bila katalog menyediakannya.</td></tr>
+        <tr><td>Kecepatan putar</td><td>0.5× sampai 2×, berlaku untuk lagu yang sedang dan berikutnya diputar.</td></tr>
+        <tr><td>Pencampuran otomatis</td><td>Setelah antrean habis, lanjut ke lagu online yang mirip. Kandidatnya hanya lagu online — tidak pernah file lokal.</td></tr>
+        <tr><td>Putar otomatis berikutnya</td><td>Antrean berjalan terus ke lagu berikutnya saat satu lagu selesai.</td></tr>
+        <tr><td>Ukuran cache audio</td><td>Batas disk cache stream (55–1000 MB). Lihat <a href="#/cache-offline">Cache &amp; Putar Offline</a>.</td></tr>
+      </table>
+      <div class="callout warn"><p><strong>Catatan antrean:</strong> pencampuran otomatis tidak mengubah aturan antrean Library/Playlist (tetap berurutan) dan antrean hasil pencarian (tetap acak). Pengaturan ini hanya soal kelanjutan setelah antrean habis.</p></div>
+    </article>
+
+    <article class="doc" data-route="izin-notifikasi" data-group="Pengaturan">
+      <p class="crumbs">Documentation / Pengaturan / Izin &amp; Notifikasi</p>
+      <h1>Izin &amp; Notifikasi</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>M-Music hanya meminta izin yang benar-benar dipakai fiturnya:</p>
+      <table>
+        <tr><th>Izin</th><th>Dipakai untuk</th><th>Kapan diminta</th></tr>
+        <tr><td>Musik &amp; audio</td><td>Membaca lagu yang tersimpan di HP kamu (Library → Dari perangkat anda)</td><td>Tepat setelah login pertama</td></tr>
+        <tr><td>Notifikasi</td><td>Notifikasi media saat lagu diputar — kontrol di layar kunci &amp; panel notifikasi</td><td>Bersamaan dengan izin musik</td></tr>
+        <tr><td>Microphone</td><td>Fitur Kenali Lagu saja — tidak pernah merekam di background</td><td>Saat tombol mic pertama kali di-tap</td></tr>
+        <tr><td>Internet</td><td>Streaming, radio, lirik, impor playlist, sinkronisasi, cek update</td><td>Otomatis (izin normal)</td></tr>
+      </table>
+      <h2>Kalau izin terlewat atau ditolak</h2>
+      <ol>
+        <li>Buka <strong>Pengaturan HP → Aplikasi → M-Music → Izin</strong>.</li>
+        <li>Aktifkan Musik &amp; audio (dan Notifikasi bila mau kontrol media).</li>
+        <li>Kembali ke aplikasi — Library perangkat akan terisi, dan notifikasi media muncul saat lagu berikutnya diputar.</li>
+      </ol>
+      <p>Notifikasi pemutaran sekarang memakai <strong>logo M-Music</strong> sebagai ikon kecilnya (bukan ikon musik bawaan sistem), dan logo yang sama sebagai artwork cadangan untuk lagu tanpa cover.</p>
+    </article>
+
+    <article class="doc" data-route="penyimpanan" data-group="Pengaturan">
+      <p class="crumbs">Documentation / Pengaturan / Penyimpanan &amp; Cache</p>
+      <h1>Penyimpanan &amp; Cache</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Ruang penyimpanan M-Music terbagi dua: file yang memang milikmu (download) dan cache yang bisa diatur ulang. Semua pengaturannya ada di <strong>Akun → Umum/Pemutaran</strong>:</p>
+      <ul>
+        <li><strong>Ukuran cache audio</strong> — batas ruang cache stream, bisa diturunkan bila HP sempit (lihat <a href="#/cache-offline">Cache &amp; Putar Offline</a>).</li>
+        <li><strong>Bersihkan cache gambar</strong> — menghapus cover/thumbnail yang ter-cache oleh Coil. Aman: cover akan diunduh ulang saat dibutuhkan, koleksi dan playlist tidak hilang.</li>
+        <li><strong>Download hanya Wi-Fi</strong> — unduhan lagu menunggu jaringan Wi-Fi agar kuota seluler tidak terkuras saat kamu jauh dari rumah.</li>
+        <li><strong>Abaikan pengoptimalan baterai</strong> — pintasan ke pengaturan baterai aplikasi. Di beberapa HP (terutama Samsung), sistem membunuh pemutaran background yang “dihemat baterai” — mengecualikan M-Music membuat musik tidak putus saat layar mati.</li>
+      </ul>
+      <div class="callout tip"><p><strong>Penting:</strong> jangan hapus folder <span class="mono">Music/M-Music</span> dari pengelola file bila kamu mau lagu hasil download tetap bisa diputar offline — daftarnya di Library → Download mengasumsikan file-nya masih ada di sana (memutar item yang filenya hilang akan mengunduh ulang).</p></div>
+    </article>
+
+    <!-- ================= AKUN ================= -->
+    <article class="doc" data-route="sinkron-akun" data-group="Akun & Sinkronisasi">
+      <p class="crumbs">Documentation / Akun &amp; Sinkronisasi / Sinkronisasi Antar-Perangkat</p>
+      <h1>Sinkronisasi Antar-Perangkat</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Data M-Music tersinkron ke cloud <strong>hanya</strong> saat kamu login dengan email/Google (Firebase). Dengan begitu data yang sama bisa dibuka di HP lain mana pun cukup dengan login akun yang sama — pola yang sama seperti aplikasi musik mainstream.</p>
+      <h2>Yang tersinkron</h2>
+      <ul>
+        <li><strong>Terakhir diputar</strong> — riwayat putar dan barisan “Putar Lagu Kembali” di Beranda.</li>
+        <li><strong>Playlist Anda</strong> — termasuk lagu-lagu di dalamnya dan status publik/privat.</li>
+        <li><strong>Playlist hasil impor</strong> (“Dari impor”).</li>
+        <li><strong>Daftar download</strong> (daftar itemnya; file audio fisiknya tetap di HP tempat mengunduh).</li>
+        <li><strong>Profil</strong> — nama tampilan, username, dan foto profil (lihat <a href="#/foto-profil">Foto Profil Tersinkron</a>).</li>
+      </ul>
+      <h2>Cara kerjanya</h2>
+      <p>Setiap perubahan data akun disimpan lokal dulu (cepat, tetap jalan offline), lalu di-upload ke dokumen cloud akunmu <span class="mono">users/{uid}/mmusic/account</span> dengan jeda singkat. Saat login di perangkat baru, aplikasi menarik data cloud itu lalu menggabungkannya dengan data lokal perangkat tersebut — baik lagu yang sama maupun playlist dari kedua perangkat digabung, bukan saling menimpa.</p>
+      <h2>Akun username lokal</h2>
+      <div class="callout warn"><p>Akun yang hanya memakai username perangkat (tanpa email/Google) tidak punya identitas cloud, jadi datanya <strong>hanya tersimpan di HP itu</strong>. Kalau mau pindah HP, loginlah dengan email/Google — data lama di HP itu tidak otomatis ikut kecuali kamu login akun yang sama di sana.</p></div>
+    </article>
+
+    <article class="doc" data-route="foto-profil" data-group="Akun & Sinkronisasi">
+      <p class="crumbs">Documentation / Akun &amp; Sinkronisasi / Foto Profil Tersinkron</p>
+      <h1>Foto Profil Tersinkron</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Foto profilmu disimpan sebagai <strong>file gambar milik akun itu sendiri</strong>, bukan sekadar tautan gambar dari galeri HP asal. File-nya di-upload ke cloud akunmu, jadi setelah login dengan akun yang sama di perangkat mana pun, foto yang sama langsung muncul lagi.</p>
+      <h2>Cara mengganti foto profil</h2>
+      <ol>
+        <li>Buka <strong>Akun → Profil</strong>.</li>
+        <li>Tap ikon kamera kecil di pojok kanan bawah foto profilmu.</li>
+        <li>Pilih gambar dari galeri. Foto otomatis diputar mengikuti orientasi aslinya (EXIF), dipotong kotak di tengah, dan diperkecil ke 512px JPEG agar ringan tersinkron.</li>
+        <li>Foto berubah seketika di halaman profil, di header Beranda (lingkaran kecil di kanan atas), dan ter-upload ke akunmu di background.</li>
+      </ol>
+      <h2>Di perangkat lain</h2>
+      <p>Login dengan akun yang sama di HP lain: aplikasi mengunduh foto profil dari cloud akunmu, menyimpannya sebagai file lokal perangkat itu, dan menampilkannya di tempat yang sama. Banner profil masih disimpan lokal per perangkat seperti sebelumnya, sedangkan foto profil adalah yang tersinkron penuh.</p>
+      <h2>Foto lama dari versi sebelumnya</h2>
+      <p>Foto yang dipilih di versi sebelum 7.3.12 tersimpan sebagai URI galeri lokal — tidak bisa dibaca perangkat lain. Saat pertama kali login di 7.3.12, foto lama itu <strong>dimigrasikan otomatis</strong>: disalin ke file akunmu dan di-upload, tanpa kamu perlu memilih ulang.</p>
+      <div class="callout tip"><p>Belum pernah memasang foto? Header Beranda menampilkan <strong>inisial namamu</strong> di dalam lingkaran sebagai pengganti — terlihat jelas akun mana yang sedang aktif.</p></div>
+    </article>
+
+    <article class="doc" data-route="data-per-akun" data-group="Akun & Sinkronisasi">
+      <p class="crumbs">Documentation / Akun &amp; Sinkronisasi / Data Per Akun</p>
+      <h1>Data Per Akun</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Satu HP bisa dipakai bergantian beberapa akun, dan data tiap akun terpisah ketat. Prinsipnya sederhana: <strong>apa yang kamu lihat selalu milik akun yang sedang login</strong>.</p>
+      <table>
+        <tr><th>Data</th><th>Tersimpan per akun</th><th>Tersinkron ke cloud</th></tr>
+        <tr><td>Terakhir diputar</td><td>Ya</td><td>Ya (login Firebase)</td></tr>
+        <tr><td>Riwayat pencarian</td><td>Ya</td><td>Perangkat ini saja</td></tr>
+        <tr><td>Playlist Anda</td><td>Ya</td><td>Ya</td></tr>
+        <tr><td>Playlist hasil impor</td><td>Ya</td><td>Ya</td></tr>
+        <tr><td>Daftar download</td><td>Ya — file fisik mengikuti folder HP ini</td><td>Daftar itemnya ya</td></tr>
+        <tr><td>Profil (nama, username, foto, banner)</td><td>Ya</td><td>Ya (foto profil penuh; banner lokal)</td></tr>
+      </table>
+      <h2>Berpindah akun</h2>
+      <ol>
+        <li>Buka <strong>Akun → Profil</strong>, tap <strong>Keluar</strong> di bagian bawah halaman Profil.</li>
+        <li>Login dengan akun lain. Semua halaman (Library, riwayat, playlist, download) langsung memuat data akun baru.</li>
+        <li>Data akun sebelumnya tetap tersimpan utuh dan kembali tampil saat kamu login lagi dengannya.</li>
+      </ol>
+      <p>Catatan perilaku: setiap aplikasi dibuka segar, tab awal yang selalu tampil adalah <strong>Beranda</strong> — bukan tab terakhir yang kamu kunjungi di sesi sebelumnya.</p>
+    </article>
+
+    <article class="doc" data-route="lupa-sandi" data-group="Akun & Sinkronisasi">
+      <p class="crumbs">Documentation / Akun &amp; Sinkronisasi / Lupa Kata Sandi</p>
+      <h1>Lupa Kata Sandi</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Lupa kata sandi akun email-mu bukan akhir dari segalanya — Firebase bisa mengirimkan email reset resmi ke alamatmu:</p>
+      <ol>
+        <li>Di layar login, ketik <strong>email</strong> kamu di kolom atas (harus email sungguhan, bukan username lokal).</li>
+        <li>Tap <strong>Lupa kata sandi?</strong> di kanan bawah form (hanya tampil di mode Masuk).</li>
+        <li>Sebuah toast/telepon pesan “Email reset kata sandi dikirim ke …” muncul.</li>
+        <li>Buka inbox email tersebut (cek juga folder <strong>Spam</strong>), tap tautan di email reset dari Firebase.</li>
+        <li>Buat kata sandi baru di halaman yang terbuka, lalu kembali ke aplikasi dan login seperti biasa.</li>
+      </ol>
+      <div class="callout warn"><p><strong>Akun Google:</strong> kalau kamu awalnya membuat akun dengan tombol Google, akun itu tidak punya kata sandi email terpisah. Masuk seperti biasa dengan tombol Google — tidak perlu reset.</p></div>
+    </article>
+
+    <!-- ================= TROUBLESHOOT ================= -->
+    <article class="doc" data-route="troubleshoot-umum" data-group="Troubleshooting">
+      <p class="crumbs">Documentation / Troubleshooting / Gejala Umum &amp; Perbaikan</p>
+      <h1>Gejala Umum &amp; Perbaikan</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Cocokkan gejala yang kamu alami dengan tabel pemetaan cepat ini. Setiap baris menaut ke panduan lengkapnya.</p>
+      <table>
+        <tr><th>Gejala atau pesan</th><th>Penyebab umum</th><th>Perbaikan</th></tr>
+        <tr><td>Lagu di HP tidak muncul sama sekali</td><td>Izin musik belum diberikan, atau file bukan audio / belum masuk indeks media</td><td><a href="#/lagu-tidak-muncul">Panduan: Lagu Tidak Muncul</a></td></tr>
+        <tr><td>“Email ini sudah terdaftar” saat menekan Daftar</td><td>Email itu memang sudah punya akun (pernah daftar / pernah masuk via Google)</td><td>Pindah ke mode Masuk, atau langsung tap LOGIN DENGAN GOOGLE</td></tr>
+        <tr><td>Kata sandi terlalu lemah</td><td>Kurang dari 6 karakter atau terlalu sederhana</td><td>Campur huruf + angka, minimal 6 karakter</td></tr>
+        <tr><td>“Login Google dibatalkan…”</td><td>Pemilih akun Google ditutup, atau HP belum punya akun Google</td><td><a href="#/login-gagal">Panduan: Login Gagal</a></td></tr>
+        <tr><td>Download lagu lama / terlihat mentok</td><td>Jaringan lambat, atau mode “Wi-Fi saja” aktif</td><td><a href="#/download-gagal">Panduan: Download Lambat/Gagal</a></td></tr>
+        <tr><td>Lirik melompat atau glitch sebentar antarbaris</td><td>Baris berpasangan / jitter timing di versi lama</td><td>Sudah diperbaiki di 7.3.10+; perbarui aplikasi, lalu ganti sumber lirik bila masih terjadi</td></tr>
+        <tr><td>Lirik tidak sinkron dengan lagu</td><td>Timing sumber lirik berbeda untuk versi lagu ini</td><td>Ganti sumber di Akun → Lyrics</td></tr>
+        <tr><td>Kenali Lagu tidak menemukan lagu</td><td>Suara terlalu jauh/bising, mic belum diizinkan</td><td><a href="#/mic-kenali">Panduan: Kenali Lagu via Mic</a></td></tr>
+        <tr><td>Aplikasi terasa berat / lag menggulir</td><td>HP entry-level, cache menumpuk, versi lama</td><td><a href="#/lag-entry-level">Panduan: Lag di HP Entry-Level</a></td></tr>
+        <tr><td>Cek Update bilang “Sudah versi terbaru” padahal baru rilis</td><td>Cache <span class="mono">version.json</span> di jaringan/HP</td><td>Tutup aplikasi, tunggu sebentar, lalu Cek Update lagi</td></tr>
+        <tr><td>Musik berhenti saat layar mati di background</td><td>Sistem menghemat baterai aplikasi</td><td><a href="#/penyimpanan">Kecualikan dari pengoptimalan baterai</a></td></tr>
+        <tr><td>Foto profil hilang setelah ganti HP</td><td>Foto lama versi sebelum 7.3.12 hanya tautan galeri lokal</td><td>Login sekali di versi baru agar termigrasi, atau pilih ulang fotonya</td></tr>
+      </table>
+    </article>
+
+    <article class="doc" data-route="lagu-tidak-muncul" data-group="Troubleshooting">
+      <p class="crumbs">Documentation / Troubleshooting / Lagu Tidak Muncul</p>
+      <h1>Lagu Tidak Muncul</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Lagu lokal dibaca dari indeks media Android (MediaStore). Kalau lagunya tidak muncul di Library → Dari perangkat anda, telusuri urutan ini:</p>
+      <ol>
+        <li><strong>Izin Musik &amp; audio.</strong> Buka Pengaturan HP → Aplikasi → M-Music → Izin, pastikan “Musik dan audio” diizinkan. Tanpa izin ini Library perangkat akan kosong total.</li>
+        <li><strong>Jenis file.</strong> M-Music membaca file audio yang dikenali Android sebagai musik (mp3, m4a/aac, ogg, flac, wav, dsb). File rekaman suara, nada dering pendek, atau file audio di dalam folder tersembunyi tertentu kadang tidak masuk indeks musik.</li>
+        <li><strong>Baru diunduh?</strong> File yang baru saja kamu salin ke folder Musik biasanya muncul dalam beberapa detik–menit setelah indeks media menyegarkan. Pindah tab lalu kembali ke Library untuk memicu pemuatan ulang.</li>
+        <li><strong>Folder khusus.</strong> File di dalam subfolder unduhan M-Music sendiri (<span class="mono">Music/M-Music</span>) akan muncul di Library → Download, bukan di daftar perangkat — keduanya memang terpisah.</li>
+        <li><strong>Penyimpanan eksternal.</strong> Kartu SD yang diformat sebagai memori portabel terbaca; kartu yang diformat sebagai penyimpanan internal khusus aplikasi tertentu tidak akan terlihat oleh pemutar musik mana pun.</li>
+      </ol>
+      <div class="callout tip"><p><strong>Cek cepat:</strong> buka pemutar musik bawaan HP — bila lagu itu juga tidak muncul di sana, berarti masalahnya di indeks media/file-nya, bukan di M-Music.</p></div>
+    </article>
+
+    <article class="doc" data-route="login-gagal" data-group="Troubleshooting">
+      <p class="crumbs">Documentation / Troubleshooting / Login Google / Email Gagal</p>
+      <h1>Login Google / Email Gagal</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Layar login M-Music menampilkan pesan yang spesifik per penyebab (bukan satu pesan umum), supaya kamu tahu persis apa yang harus diperbaiki. Peta pesannya:</p>
+      <table>
+        <tr><th>Pesan yang tampil</th><th>Artinya</th><th>Perbaikannya</th></tr>
+        <tr><td>Login Google dibatalkan</td><td>Pemilih akun Google ditutup sebelum memilih (back/gesture)</td><td>Tap LOGIN DENGAN GOOGLE lagi dan pilih akunnya sampai selesai</td></tr>
+        <tr><td>Tidak ada akun Google yang bisa dipakai di HP ini</td><td>HP belum memiliki akun Google sama sekali</td><td>Tambahkan akun Google di Pengaturan HP → Akun, atau login pakai email + kata sandi di atasnya</td></tr>
+        <tr><td>Login Google tidak didukung di HP ini</td><td>Layanan kredensial/Google Play services terlalu lama atau tidak tersedia</td><td>Update Google Play services dari Play Store, restart aplikasi, atau login pakai email</td></tr>
+        <tr><td>Login Google terputus</td><td>Proses terpotong di tengah (mis. aplikasi lain mengambil alih)</td><td>Coba lagi sekali</td></tr>
+        <tr><td>Email ini sudah terdaftar</td><td>Email tersebut sudah punya akun (daftar sebelumnya / via Google)</td><td>Pindah ke mode Masuk dengan email yang sama</td></tr>
+        <tr><td>Kata sandi terlalu lemah</td><td>Kurang dari 6 karakter</td><td>Buat kata sandi lebih panjang, campur huruf + angka</td></tr>
+        <tr><td>Email atau password salah</td><td>Kombinasinya tidak cocok dengan akun terdaftar</td><td>Periksa lagi; lupa? pakai <a href="#/lupa-sandi">Lupa kata sandi</a></td></tr>
+        <tr><td>Tidak ada koneksi internet</td><td>Login email/Google butuh internet</td><td>Sambungkan Wi-Fi/data, lalu coba lagi</td></tr>
+        <tr><td>Terlalu banyak percobaan gagal</td><td>Pengaman Firebase setelah banyak percobaan salah</td><td>Tunggu beberapa menit, lalu coba lagi dengan data yang benar</td></tr>
+      </table>
+      <div class="callout tip"><p><strong>Jalan keluar tercepat di hampir semua kasus:</strong> login pakai <strong>email + kata sandi</strong>. Cara ini tidak bergantung pada akun Google di HP, pemilih akun, maupun Play services — cukup email yang sudah terdaftar dan koneksi internet.</p></div>
+      <p>Link playlist yang kamu buka dari chat saat belum login tidak hilang: playlist-nya tetap disiapkan aplikasi, jadi begitu kamu berhasil masuk (cara apa pun), kamu langsung diarahkan ke playlist tersebut.</p>
+    </article>
+
+    <article class="doc" data-route="download-gagal" data-group="Troubleshooting">
+      <p class="crumbs">Documentation / Troubleshooting / Download Lambat / Gagal</p>
+      <h1>Download Lambat / Gagal</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <h2>Download terasa lambat</h2>
+      <ul>
+        <li>Kecepatan unduhan pada dasarnya mengikuti kecepatan jaringanmu saat itu dan kecepatan server asal file — bukan aplikasi. Jaringan seluler di jam sibuk, di dalam gedung, atau di daerah dengan sinyal lemah bisa sangat lambat.</li>
+        <li>Progres sebenarnya selalu bisa dipantau di <strong>Library → Download</strong> (persen + cover). Bila persennya bergerak naik terus, unduhanmu sehat — hanya perlu waktu.</li>
+        <li>Unduh banyak lagu sekaligus membagi bandwidth yang sama ke semuanya. Satu per satu biasanya terasa lebih cepat selesai per lagu.</li>
+      </ul>
+      <h2>Download tidak mulai / langsung gagal</h2>
+      <ol>
+        <li>Periksa apakah <strong>download hanya Wi-Fi</strong> aktif di pengaturan dan kamu sedang di data seluler — unduhan memang sengaja menunggu Wi-Fi.</li>
+        <li>Pastikan ruang penyimpanan kosong masih cukup (file lagu beberapa MB per lagu).</li>
+        <li>Putuskan lalu sambungkan lagi jaringan, lalu ulangi pengunduhan dari menu lagu yang sama.</li>
+        <li>Kalau file hasil unduhan sebelumnya terhapus manual, item-nya di Library → Download akan mengunduh ulang begitu diputar — itu perilaku yang disengaja, bukan kegagalan.</li>
+      </ol>
+      <div class="callout warn"><p><strong>Catatan:</strong> beberapa jaringan (kantor/sekolah/publik) memblokir server file tertentu. Berpindah ke jaringan lain (Wi-Fi rumah / data seluler) biasanya langsung menyelesaikan kasus ini.</p></div>
+    </article>
+
+    <article class="doc" data-route="lirik-bermasalah" data-group="Troubleshooting">
+      <p class="crumbs">Documentation / Troubleshooting / Lirik Tidak Sinkron / Glitch</p>
+      <h1>Lirik Tidak Sinkron / Glitch</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <h2>Lompat/glitch antarbaris selama beberapa detik</h2>
+      <p>Gejala klasik: panel lirik tiba-tiba meloncat bolak-balik sesaat, terutama saat lagu punya <strong>dua baris sekaligus</strong> (duet, backing vokal, atau dua baris dengan timestamp berdekatan/berimpit), atau saat posisi putar berosilasi di batas pergantian baris.</p>
+      <p>Ini sudah diperbaiki di <strong>7.3.10</strong> dan disempurnakan sesudahnya: target scroll kini divalidasi stabil dulu (±90ms) sebelum panel benar-benar lompat, baris-baris bertimestamp sama diperlakukan sebagai satu grup, dan animasi FLIP hanya berjalan pada pergantian baris yang nyata. Kalau kamu masih melihatnya, hampir selalu karena aplikasinya belum versi terbaru — perbarui lewat Akun → Tentang → Cek Update Aplikasi.</p>
+      <h2>Lirik ada, tapi tidak pas waktunya</h2>
+      <ul>
+        <li>Tiap lagu bisa punya lirik dari sumber berbeda dengan timing berbeda. Ganti sumber di <strong>Akun → Lyrics → Sumber lirik</strong> (Otomatis, BetterLyrics, Unison, Limusic, SimpMusic, LRCLIB) dan putar ulang lagunya.</li>
+        <li>Versi lagu yang berbeda (remix, live, sped-up) sering memakai lirik versi studio — putar versi album resminya untuk kecocokan terbaik.</li>
+      </ul>
+      <h2>Lirik tidak ditemukan sama sekali</h2>
+      <p>Berarti tidak ada sumber yang menyimpan lirik tersinkron untuk lagu versi ini. Tombol <strong>Coba lagi</strong> pada panel akan mengambil ulang; beberapa saat kemudian sumber bisa saja sudah terisi. Lirik polos (tidak tersinkron) tetap ditampilkan bila hanya itu yang tersedia.</p>
+      <h2>Karaoke tidak muncul</h2>
+      <p>Pastikan tiga hal: mode animasi dan karaoke aktif di Akun → Lyrics, mode <strong>rata tengah</strong> nonaktif, dan sumber liriknya mendukung timing kata (BetterLyrics/Unison/Limusic/SimpMusic).</p>
+    </article>
+
+    <article class="doc" data-route="mic-kenali" data-group="Troubleshooting">
+      <p class="crumbs">Documentation / Troubleshooting / Kenali Lagu via Mic</p>
+      <h1>Kenali Lagu via Mic</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Fitur <strong>Kenali Lagu</strong> ada di tab <strong>Cari</strong> (ikon mic). Cara kerjanya sederhana dan jujur: HP mendengarkan suara di sekitarmu, recognised speech-to-text mengubahnya menjadi teks, lalu teks itu dicari sebagai lirik/judul lagu. Tidak ada sidik jari audio canggih di baliknya — kualitas teks yang tertangkap menentukan hasil.</p>
+      <h2>Cara pakai agar akurat</h2>
+      <ol>
+        <li>Tap ikon mic di tab Cari dan izinkan akses <strong>Microphone</strong> bila diminta.</li>
+        <li>Dekatkan HP ke sumber suara (speaker yang memutar lagu, atau nyanyikan sendiri).</li>
+        <li>Biarkan bagian chorus yang paling jelas yang tertangkap — bagian itu paling mudah dikenali karena liriknya berulang.</li>
+        <li>Redam kebisingan lain sebisa mungkin (jauhkan dari kipas angin, TV lain, keramaian).</li>
+        <li>Tunggu sampai daftar hasil muncul, lalu tap lagu yang benar untuk langsung memutarnya.</li>
+      </ol>
+      <h2>Kalau hasilnya meleset</h2>
+      <ul>
+        <li>Coba lagi lebih dekat ke sumber suara dan lebih lama — teks yang terpotong di tengah seringkali cukup untuk pencarian, teks yang bersih jauh lebih akurat.</li>
+        <li>Lagu instrumental murni memang tidak bisa dikenali dengan cara ini (tidak ada lirik yang didengar).</li>
+        <li>Bahasa lirik yang tidak umum bagi mesin ucapan HP kamu bisa meleset — memutar lagu lebih keras dan jelas membantu.</li>
+      </ul>
+    </article>
+
+    <article class="doc" data-route="lag-entry-level" data-group="Troubleshooting">
+      <p class="crumbs">Documentation / Troubleshooting / Lag di HP Entry-Level</p>
+      <h1>Lag di HP Entry-Level</h1>
+      <button class="copybtn" data-copy>⧉ Salin halaman</button>
+      <p>Aplikasi terasa berat terutama di HP dengan RAM 2–3 GB. Sejak 7.3.10, M-Music otomatis mengurangi beban khusus di perangkat seperti itu:</p>
+      <ul>
+        <li><strong>Gambar:</strong> animasi crossfade cover dimatikan dan cache bitmap Coil diperkecil (±12% heap) di perangkat low-RAM; thumbnail di-decode sesuai ukuran tampilannya, bukan resolusi asli; cover placeholder memakai gambar kecil 320px.</li>
+        <li><strong>Artwork layar penuh:</strong> dimulai dari kualitas hqdefault (bukan maxres 1280px) di HP low-RAM.</li>
+        <li><strong>Library besar:</strong> filter pencarian lagu lokal di-cache, tidak dihitung ulang setiap recompose.</li>
+      </ul>
+      <h2>Yang bisa kamu lakukan bila masih terasa berat</h2>
+      <ol>
+        <li>Perbarui ke versi terbaru (Akun → Tentang → Cek Update Aplikasi) — optimasi di atas masuk di 7.3.10+.</li>
+        <li>Kecilkan <strong>cache audio</strong> dan <strong>bersihkan cache gambar</strong> di Akun → Umum/Penyimpanan bila ruang HP sesak.</li>
+        <li>Di panel lirik, matikan animasi gulir halus bila HP benar-benar terasa tersendat saat karaoke — teksnya tetap sinkron, hanya tanpa gerakan spring.</li>
+        <li>Tutup aplikasi lain yang berjalan di background bila RAM HP sering penuh.</li>
+      </ol>
+      <div class="callout tip"><p><strong>Tips baterai:</strong> bila masalahnya bukan lag melainkan musik berhenti saat layar mati, itu biasanya penghemat baterai sistem — kecualikan M-Music darinya dari pintasan di <a href="#/penyimpanan">Penyimpanan &amp; Cache</a>.</p></div>
+    </article>
+
+    <div class="dlcta">
+      <img src="/logo.png" alt="Logo M-Music">
+      <div class="t">
+        <strong>Download M-Music</strong>
+        <span>Versi terbaru untuk Android — gratis, tanpa iklan. Sekitar 29 MB.</span>
+      </div>
+      <a class="dlbtn2" href="/#Download">Download APK</a>
+    </div>
+
+    <div class="pager" id="pager">
+      <a id="prevLink" href="#/ringkasan"><span>Sebelumnya</span><span class="pt"></span></a>
+      <a id="nextLink" class="next" href="#/instalasi"><span>Berikutnya</span><span class="nt"></span></a>
+    </div>
+    <p class="foot">Dokumentasi M-Music · Kembali ke <a href="/">halaman download</a></p>
+  </main>
+
+<script>
+  var docs = Array.prototype.slice.call(document.querySelectorAll('.doc'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('#sidenav a[data-route]'));
+  var titles = {};
+  docs.forEach(function (d) {
+    var h = d.querySelector('h1');
+    titles[d.getAttribute('data-route')] = h ? h.textContent : d.getAttribute('data-route');
+  });
+
+  function show(route) {
+    var target = docs.find(function (d) { return d.getAttribute('data-route') === route; })
+      || docs[0];
+    docs.forEach(function (d) { d.classList.toggle('show', d === target); });
+    links.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('data-route') === target.getAttribute('data-route'));
+    });
+    var idx = docs.indexOf(target);
+    var prev = docs[idx - 1], next = docs[idx + 1];
+    var prevLink = document.getElementById('prevLink');
+    var nextLink = document.getElementById('nextLink');
+    if (prev) {
+      prevLink.style.visibility = 'visible';
+      prevLink.href = '#/' + prev.getAttribute('data-route');
+      prevLink.querySelector('.pt').textContent = titles[prev.getAttribute('data-route')];
+    } else { prevLink.style.visibility = 'hidden'; }
+    if (next) {
+      nextLink.style.visibility = 'visible';
+      nextLink.href = '#/' + next.getAttribute('data-route');
+      nextLink.querySelector('.nt').textContent = titles[next.getAttribute('data-route')];
+    } else { nextLink.style.visibility = 'hidden'; }
+    document.title = (titles[target.getAttribute('data-route')] || 'Docs') + ' - Docs M-Music';
+    window.scrollTo(0, 0);
+  }
+
+  function routeFromHash() {
+    var m = location.hash.match(/^#\/(.+)$/);
+    return m ? m[1] : 'ringkasan';
+  }
+  window.addEventListener('hashchange', function () { show(routeFromHash()); });
+  show(routeFromHash());
+
+  // Filter sidebar by text.
+  var filterInput = document.getElementById('filter');
+  filterInput.addEventListener('input', function () {
+    var q = filterInput.value.trim().toLowerCase();
+    links.forEach(function (a) {
+      var hit = !q || a.textContent.toLowerCase().indexOf(q) !== -1;
+      a.classList.toggle('hiddenb', !hit);
+    });
+    document.querySelectorAll('.grouptitle').forEach(function (g) {
+      var el = g.nextElementSibling, any = false;
+      while (el && !el.classList.contains('grouptitle')) {
+        if (el.tagName === 'A' && !el.classList.contains('hiddenb')) any = true;
+        el = el.nextElementSibling;
+      }
+      g.style.display = any ? '' : 'none';
+    });
+  });
+  // Press "/" to focus the filter.
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== filterInput) {
+      e.preventDefault();
+      filterInput.focus();
+    }
+  });
+  // Copy page buttons.
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var article = btn.closest('.doc');
+      var text = article ? article.innerText : '';
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = 'Tersalin!';
+        setTimeout(function () { btn.textContent = old; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else { done(); }
+    });
+  });
+</script>
+</body>
+</html>

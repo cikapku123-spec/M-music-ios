@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email == "revan@admin.mmusic"; }
+
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+    match /users/{uid}/{document=**} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+    // Avatar publik: dipakai user lain untuk menampilkan foto kontak.
+    match /users/{uid}/mmusic/profilePhoto {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /publicPlaylists/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      // Owner edits anything; listed collaborators may add songs but cannot
+      // change the owner or the collaborator list.
+      allow update: if signedIn() && (
+        request.resource.data.ownerUid == request.auth.uid
+        || (request.auth.uid in resource.data.collaborators
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.collaborators == resource.data.collaborators));
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+    // App menulis ke "appStatsEvents" (huruf S kapital).
+    match /appStatsEvents/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn();
+    }
+    match /userDirectory/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    match /inbox/{messageId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // URL media server dibaca app untuk upload foto/video/voice note.
+    match /appConfig/{doc} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+  }
+}

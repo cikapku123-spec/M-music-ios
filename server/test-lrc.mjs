@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+const html = fs.readFileSync(new URL('../download-dist/app/index.html', import.meta.url), 'utf8');
+const start = html.indexOf('function lrcTime');
+const end = html.indexOf('function parseTtmlTime');
+eval(html.slice(start, end) + '\nglobalThis.__lrc = parseLrc;');
+const d = JSON.parse(fs.readFileSync(process.env.LOCALAPPDATA + '/Temp/opencode/simp-aku.json', 'utf8'));
+const payload = (d.data && d.data[0] && (d.data[0].richSyncLyrics || d.data[0].syncedLyrics)) || '';
+const lines = globalThis.__lrc(payload);
+console.log('lines:', lines.length);
+lines.slice(0, 4).forEach((l) => console.log(JSON.stringify(l.text), '| words:', (l.words || []).length));
+console.assert(lines[0].text === 'Aku jatuh cinta', 'FAIL line1: ' + lines[0].text);
+console.assert(lines[1].text === 'Dalam sunyi, tanpa suara', 'FAIL line2: ' + lines[1].text);
+console.log('LRC JOIN OK');

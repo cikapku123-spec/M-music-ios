@@ -1,0 +1,11 @@
+{
+  "port": 8787,
+  "mediaRoot": "D:\\mmusic-media",
+  "firebaseProjectId": "m-outh",
+  "maxUploadMb": 100,
+  "publicBaseUrl": "",
+  "firestoreDocPath": "appConfig/mediaServer",
+  "serviceAccountPath": "",
+  "quotaMbPerUser": 0,
+  "heartbeatSeconds": 300
+}
