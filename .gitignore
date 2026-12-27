@@ -24,3 +24,6 @@ media-server/node_modules/
 .DS_Store
 .idea/
 *.iml
+
+.firebase/
+.wrangler/
